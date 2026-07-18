@@ -1,42 +1,86 @@
 import { useState, useEffect } from 'react';
 import { 
-  Phone, Mail, MapPin, Clock, Facebook, ChevronRight, Star, 
-  Wrench, ShieldCheck, Gauge, ShieldAlert, Disc, Wind, 
-  Check, ArrowRight, Compass, Users, Award, Shield, FileText, Search, ChevronDown, CheckCircle2
+  Phone, Mail, MapPin, Clock, ChevronRight, Star, 
+  ShieldCheck, Activity, Award, Heart, Sparkles, CheckCircle2,
+  ChevronDown, Search, ArrowRight, Instagram, MessageCircle, 
+  Map, Smile, Info, Check, Calendar, ThumbsUp, AlertCircle, X
 } from 'lucide-react';
 import Header from './components/Header';
-import { AppointmentForm, QuoteForm, ContactForm } from './components/Forms';
+import { AppointmentForm, SmileForm, ContactForm } from './components/Forms';
 import { SERVICES, TESTIMONIALS, FAQS } from './data';
 import { Service } from './types';
 
 export default function App() {
+  const [isDarkMode, setIsDarkMode] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [activeFormTab, setActiveFormTab] = useState<'appointment' | 'quote' | 'message'>('appointment');
+  const [activeFormTab, setActiveFormTab] = useState<'appointment' | 'assessment' | 'message'>('appointment');
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
-  const [selectedServiceForBooking, setSelectedServiceForBooking] = useState<string>('General Auto Repair');
+  const [selectedServiceForBooking, setSelectedServiceForBooking] = useState<string>('Clear Aligners');
+  const [selectedServiceDetail, setSelectedServiceDetail] = useState<Service | null>(null);
+  
+  // Before & After Gallery active tab
+  const [activeGalleryTab, setActiveGalleryTab] = useState<string>('Smile Makeovers');
 
-  // Animated counters simulation
+  // Testimonial slide index
+  const [testimonialIndex, setTestimonialIndex] = useState(0);
+
+  // Smooth back to top state
+  const [showBackToTop, setShowBackToTop] = useState(false);
+
+  // Counters simulation
   const [counters, setCounters] = useState({
-    vehicles: 14800,
-    customers: 8200,
+    patients: 4950,
+    transformations: 1280,
     years: 1,
-    maintenance: 23600
+    emergencyCases: 820
   });
 
+  // Load and apply theme on start
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+      setIsDarkMode(true);
+      document.documentElement.classList.add('dark');
+    } else {
+      setIsDarkMode(false);
+      document.documentElement.classList.remove('dark');
+    }
+
+    const handleScroll = () => {
+      setShowBackToTop(window.scrollY > 500);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const toggleDarkMode = () => {
+    if (isDarkMode) {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
+      setIsDarkMode(false);
+    } else {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
+      setIsDarkMode(true);
+    }
+  };
+
+  // Staggered counter increment
   useEffect(() => {
     const interval = setInterval(() => {
       setCounters(prev => ({
-        vehicles: Math.min(15200, prev.vehicles + 31),
-        customers: Math.min(8400, prev.customers + 15),
+        patients: Math.min(5200, prev.patients + 8),
+        transformations: Math.min(1400, prev.transformations + 4),
         years: Math.min(15, prev.years + 1),
-        maintenance: Math.min(24000, prev.maintenance + 35)
+        emergencyCases: Math.min(900, prev.emergencyCases + 3)
       }));
-    }, 40);
+    }, 30);
     return () => clearInterval(interval);
   }, []);
 
-  // Filter 42 services based on search & category
+  // Filter 21 services based on search & category
   const filteredServices = SERVICES.filter(service => {
     const matchesSearch = service.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
                           service.description.toLowerCase().includes(searchQuery.toLowerCase());
@@ -44,15 +88,14 @@ export default function App() {
     return matchesSearch && matchesCategory;
   });
 
-  // Unique categories mapping
-  const serviceCategories = ['All', 'Diagnostic', 'Maintenance', 'Brakes', 'Tires', 'Engine & Electrical', 'Heating & A/C', 'System Specific', 'General'];
+  const serviceCategories = ['All', 'Orthodontics', 'Cosmetic Dentistry', 'Comprehensive Care', 'Emergency & Specialized'];
 
   const handleBookingRedirect = (serviceName: string) => {
     setSelectedServiceForBooking(serviceName);
     setActiveFormTab('appointment');
     const formElement = document.getElementById('conversion-hub');
     if (formElement) {
-      const headerOffset = 90;
+      const headerOffset = 110;
       const elementPosition = formElement.getBoundingClientRect().top;
       const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
       window.scrollTo({
@@ -62,603 +105,845 @@ export default function App() {
     }
   };
 
+  const nextTestimonial = () => {
+    setTestimonialIndex((prev) => (prev + 1) % TESTIMONIALS.length);
+  };
+
+  const prevTestimonial = () => {
+    setTestimonialIndex((prev) => (prev - 1 + TESTIMONIALS.length) % TESTIMONIALS.length);
+  };
+
+  // Image source mappings for Gallery Before & After items
+  const galleryItems: { [key: string]: { before: string; after: string; desc: string; duration: string } } = {
+    'Smile Makeovers': {
+      before: 'https://images.unsplash.com/photo-1606811971618-4486d14f3f99?q=80&w=600&auto=format&fit=crop', // raw treatment clinic focus
+      after: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=600&auto=format&fit=crop', // beautiful aligned teeth
+      desc: 'Complete restoration utilizing high-end custom porcelain veneers and teeth spacing realignment.',
+      duration: 'Only 3 Weeks'
+    },
+    'Braces': {
+      before: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=600&auto=format&fit=crop', // serious smile
+      after: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=600&auto=format&fit=crop', // happy radiant smile
+      desc: 'Severe crowding and bite irregularities treated with aesthetic clear ceramic braces.',
+      duration: '14 Months'
+    },
+    'Clear Aligners': {
+      before: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=600&auto=format&fit=crop', // modest closed lips
+      after: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=600&auto=format&fit=crop', // wide beam smile
+      desc: 'Mild misalignment and canine rotation corrected invisibly using premium Invisalign aligners.',
+      duration: '8 Months'
+    },
+    'Teeth Whitening': {
+      before: 'https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?q=80&w=600&auto=format&fit=crop', // slight staining context
+      after: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=600&auto=format&fit=crop', // bright white dazzling smile
+      desc: 'Clinical laser teeth whitening eliminating deep food and beverage stains.',
+      duration: '45 Minute Session'
+    },
+    'Veneers': {
+      before: 'https://images.unsplash.com/photo-1552058544-f2b08422138a?q=80&w=600&auto=format&fit=crop', // neutral face
+      after: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=600&auto=format&fit=crop', // gorgeous premium model smile
+      desc: 'Symmetrical tooth resizing and shade replacement utilizing custom ultra-thin feldspathic porcelain.',
+      duration: '2 Dental Visits'
+    },
+    'Dental Implants': {
+      before: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=600&auto=format&fit=crop', // missing tooth gap representation
+      after: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=600&auto=format&fit=crop', // strong natural masculine smiling portrait
+      desc: 'Dental implant restoration to substitute a missing molar with a highly stable medical-grade titanium post.',
+      duration: '4 Months'
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-[#0F0F0F] text-[#FFFFFF] font-sans antialiased selection:bg-white selection:text-black grid-pattern">
-      <Header />
+    <div className="min-h-screen bg-bg-light text-dark-text font-sans antialiased selection:bg-primary-teal selection:text-white transition-colors duration-300 dark:bg-[#071111] dark:text-slate-100">
+      
+      {/* Dynamic Grid Pattern Background */}
+      <div className="absolute inset-0 pointer-events-none grid-pattern dark:dark-grid-pattern opacity-80" />
+
+      {/* HEADER COMPONENT */}
+      <Header isDarkMode={isDarkMode} toggleDarkMode={toggleDarkMode} />
 
       {/* HERO SECTION */}
-      <section className="relative min-h-[92vh] flex items-center justify-center overflow-hidden py-16 md:py-24">
-        {/* Real premium workshop image with custom modern overlays */}
+      <section className="relative min-h-[85vh] flex items-center justify-center py-16 md:py-24 overflow-hidden">
+        {/* Full-width elegant clinic interior with dental experts overlay */}
         <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat scale-105 transform translate-z-0 brightness-[0.35]"
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat brightness-[0.95] dark:brightness-[0.22] transition-all duration-300"
           style={{ 
-            backgroundImage: "url('https://images.unsplash.com/photo-1486006920555-c77dce18193b?q=80&w=1600&auto=format&fit=crop')",
+            backgroundImage: "url('https://images.unsplash.com/photo-1629909613654-28e377c37b09?q=80&w=1600&auto=format&fit=crop')",
           }}
           aria-hidden="true"
         />
-        {/* Radial dark vignette & deep line metrics */}
-        <div className="absolute inset-0 bg-radial-at-c from-transparent via-[#0F0F0F]/80 to-[#0F0F0F]" />
-        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0F0F0F] to-transparent" />
-        
-        {/* Luxury geometric detail */}
-        <div className="absolute top-1/4 left-5 w-48 h-[1px] bg-neutral-800/80 hidden lg:block" />
-        <div className="absolute bottom-1/4 right-5 w-48 h-[1px] bg-neutral-800/80 hidden lg:block" />
+        {/* Gradients blending into the background theme */}
+        <div className="absolute inset-0 bg-gradient-to-r from-bg-light/95 via-bg-light/80 to-transparent dark:from-[#071111]/98 dark:via-[#071111]/85 dark:to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-bg-light dark:from-[#071111] to-transparent" />
 
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 text-center z-10">
-          {/* Label */}
-          <div className="inline-flex items-center gap-2 mb-6 px-4 py-1.5 rounded-none bg-black/65 border border-white/10 text-xs tracking-[0.3em] text-[#D9D9D9] uppercase font-bold animate-pulse">
-            <ShieldCheck size={14} className="text-[#D9D9D9]" />
-            <span>Niagara Region's Premiere Facility</span>
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 w-full z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          
+          {/* Main Hero Copy (Left Column) */}
+          <div className="lg:col-span-7 text-left space-y-6">
+            
+            {/* Trust Seal Pill */}
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-50 dark:bg-teal-950/40 border border-teal-100 dark:border-teal-800/60 text-xs font-semibold text-primary-teal dark:text-teal-400">
+              <ShieldCheck size={14} className="text-luxury-gold shrink-0 animate-pulse" />
+              <span>Leading Orthodontist & Cosmetic Specialist in Kuwait</span>
+            </div>
+
+            <h1 className="font-display font-extrabold text-4xl sm:text-6xl text-slate-800 dark:text-white leading-[1.1] tracking-tight">
+              Your Beautiful <br />
+              <span className="text-primary-teal dark:text-teal-400 font-serif italic font-normal">Smile Starts Here</span>
+            </h1>
+
+            <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base max-w-xl leading-relaxed">
+              Providing advanced orthodontics, luxury cosmetic dentistry, and complete clinical care. Experience a customized, comfortable treatment plan guided by Dr. Fiza at MedC, Shaab Al Bahari.
+            </p>
+
+            {/* Quick CTAs */}
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <button 
+                onClick={() => {
+                  setActiveFormTab('appointment');
+                  document.getElementById('conversion-hub')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }}
+                className="h-12 inline-flex items-center justify-center px-6 bg-primary-teal hover:bg-teal-700 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all duration-300 shadow-lg shadow-teal-700/15"
+              >
+                Book Appointment
+              </button>
+              
+              <a 
+                href="https://wa.me/96566391083" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="h-12 inline-flex items-center justify-center gap-2 px-5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all duration-300 shadow-lg shadow-emerald-500/10"
+              >
+                <MessageCircle size={15} />
+                WhatsApp Chat
+              </a>
+
+              <a 
+                href="tel:+96566391083" 
+                className="h-12 inline-flex items-center justify-center gap-2 px-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold uppercase tracking-wider rounded-xl transition-all duration-300"
+              >
+                <Phone size={14} />
+                Call Now
+              </a>
+            </div>
+
+            {/* Micro-Credentials Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 pt-6 border-t border-slate-200/60 dark:border-slate-800/60 max-w-md">
+              <div className="space-y-1">
+                <span className="block text-luxury-gold font-serif italic text-lg font-bold leading-none">15+ Years</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Expertise in Kuwait</span>
+              </div>
+              <div className="space-y-1">
+                <span className="block text-primary-teal dark:text-teal-400 text-lg font-bold leading-none">5,200+</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Symmetrical Smiles</span>
+              </div>
+              <div className="col-span-2 sm:col-span-1 space-y-1">
+                <span className="block text-slate-800 dark:text-white text-lg font-bold leading-none flex items-center gap-1">
+                  5.0 <Star size={13} className="fill-luxury-gold text-luxury-gold shrink-0" />
+                </span>
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Trusted Reviews</span>
+              </div>
+            </div>
+
           </div>
 
-          <div className="accent-line mx-auto mb-6"></div>
+          {/* Luxury Graphic Banner / Interactive Highlight (Right Column) */}
+          <div className="lg:col-span-5 hidden lg:block relative">
+            <div className="relative z-10 rounded-2xl overflow-hidden border-4 border-white dark:border-slate-800 shadow-2xl">
+              <img 
+                src="https://images.unsplash.com/photo-1594824813573-246434de83fb?q=80&w=800&auto=format&fit=crop" 
+                alt="Dr. Fiza Orthodontist Consultation" 
+                className="w-full h-[450px] object-cover object-top"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
+              <div className="absolute bottom-5 left-5 right-5 text-white">
+                <p className="text-xs font-semibold uppercase tracking-widest text-luxury-gold">Pristine Clinical Care</p>
+                <h3 className="font-display font-bold text-xl mt-1">Dr. Fiza Clinic</h3>
+                <p className="text-xs text-slate-200 mt-1 leading-normal">MedC, Shaab Al Bahari. Outfitted with state-of-the-art diagnostic digital equipment.</p>
+              </div>
+            </div>
 
-          <h1 className="font-display font-black text-4xl sm:text-6xl lg:text-7xl tracking-[-0.03em] uppercase leading-[0.95] mb-8 text-white max-w-4xl mx-auto">
-            NIAGARA'S<br />
-            <span className="text-stroke block my-2">TRUSTED AUTO</span>
-            EXPERTS
-          </h1>
+            {/* Absolute Decorative Gold Accent Ring */}
+            <div className="absolute -top-4 -right-4 w-24 h-24 rounded-full border border-luxury-gold/30 -z-0" />
+            <div className="absolute -bottom-6 -left-6 w-36 h-36 rounded-full bg-teal-500/5 -z-0 blur-xl" />
+          </div>
 
-          <p className="font-sans text-neutral-300 text-sm sm:text-base lg:text-lg max-w-2xl mx-auto mb-10 leading-relaxed font-light">
-            Professional Automotive Repairs, Diagnostics & Maintenance Services For All Makes And Models. Expect pristine craftsmanship and total transparency in the heart of Niagara Falls.
+        </div>
+      </section>
+
+      {/* INTERACTIVE COUNTERS & TRUST BANNER */}
+      <section className="bg-white dark:bg-slate-900 border-y border-slate-100 dark:border-slate-800/80 py-8 relative z-10 transition-colors duration-300">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
+            
+            <div className="space-y-1">
+              <span className="block text-3xl sm:text-4xl font-extrabold text-primary-teal dark:text-teal-400 font-mono">
+                {counters.patients.toLocaleString()}+
+              </span>
+              <span className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-widest">
+                Happy Patients
+              </span>
+            </div>
+
+            <div className="space-y-1">
+              <span className="block text-3xl sm:text-4xl font-extrabold text-luxury-gold font-mono">
+                {counters.transformations.toLocaleString()}+
+              </span>
+              <span className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-widest">
+                Smile Makeovers
+              </span>
+            </div>
+
+            <div className="space-y-1">
+              <span className="block text-3xl sm:text-4xl font-extrabold text-slate-800 dark:text-white font-mono">
+                {counters.years} Years
+              </span>
+              <span className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-widest">
+                Expertise in Kuwait
+              </span>
+            </div>
+
+            <div className="space-y-1">
+              <span className="block text-3xl sm:text-4xl font-extrabold text-primary-teal dark:text-teal-400 font-mono">
+                {counters.emergencyCases}+
+              </span>
+              <span className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-widest">
+                Urgent Emergencies Resolved
+              </span>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* WHY CHOOSE DR. FIZA */}
+      <section id="why-choose-us" className="py-20 md:py-24 bg-bg-light dark:bg-[#071111]/40 relative transition-colors duration-300">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center">
+          
+          <span className="text-xs font-bold tracking-[0.3em] text-luxury-gold uppercase block">Why Choose Dr. Fiza</span>
+          <div className="accent-line mx-auto mt-2.5 mb-4"></div>
+          
+          <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-slate-800 dark:text-white tracking-tight">
+            Advanced Orthodontics & <span className="text-primary-teal dark:text-teal-400 font-serif italic font-normal">Patient-First Care</span>
+          </h2>
+          <p className="text-slate-500 dark:text-slate-400 text-sm max-w-2xl mx-auto mt-3 mb-12">
+            Every patient deserves a radiant, healthy smile. We combine 15+ years of specialized orthodontic clinical training with comfortable medical techniques.
           </p>
 
-          {/* Call-to-Actions */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto">
-            <a 
-              href="tel:+19053548999" 
-              className="w-full sm:w-auto h-12 inline-flex items-center justify-center gap-2 px-8 bg-transparent border border-white text-white hover:bg-white hover:text-black hover:border-white text-xs font-black uppercase tracking-[0.2em] transition-all duration-300"
-            >
-              <Phone size={15} />
-              Call Now
-            </a>
-            <button 
-              onClick={() => {
-                setActiveFormTab('appointment');
-                document.getElementById('conversion-hub')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              }}
-              className="w-full sm:w-auto h-12 inline-flex items-center justify-center px-8 bg-white hover:bg-[#D9D9D9] text-black text-xs font-black uppercase tracking-[0.2em] transition-all duration-300"
-            >
-              Request Service
-            </button>
-            <button 
-              onClick={() => {
-                setActiveFormTab('quote');
-                document.getElementById('conversion-hub')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              }}
-              className="w-full sm:w-auto h-12 inline-flex items-center justify-center px-8 bg-transparent border border-white/50 hover:border-white text-neutral-300 hover:text-white text-xs font-black uppercase tracking-[0.2em] transition-all duration-300"
-            >
-              Get A Quote
-            </button>
-          </div>
-
-          {/* Fast Trust Indicators */}
-          <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 pt-8 border-t border-white/10 max-w-4xl mx-auto">
-            <div className="text-center">
-              <span className="block text-[#D9D9D9] font-mono text-[10px] uppercase tracking-[0.2em] opacity-60 mb-1">Located At</span>
-              <span className="text-white text-xs font-semibold">7361 Pin Oak Dr, Niagara Falls</span>
-            </div>
-            <div className="text-center">
-              <span className="block text-[#D9D9D9] font-mono text-[10px] uppercase tracking-[0.2em] opacity-60 mb-1">Bookings</span>
-              <span className="text-white text-xs font-semibold">Online & Phone Slots</span>
-            </div>
-            <div className="text-center">
-              <span className="block text-[#D9D9D9] font-mono text-[10px] uppercase tracking-[0.2em] opacity-60 mb-1">Workmanship</span>
-              <span className="text-white text-xs font-semibold">Mechanical Safety Seal</span>
-            </div>
-            <div className="text-center">
-              <span className="block text-[#D9D9D9] font-mono text-[10px] uppercase tracking-[0.2em] opacity-60 mb-1">Diagnosis</span>
-              <span className="text-white text-xs font-semibold">OEM-Level Computer Scan</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-
-      {/* ABOUT US SECTION */}
-      <section id="about" className="py-20 md:py-28 border-t border-white/5 bg-[#0F0F0F] relative">
-        <div className="absolute inset-0 bg-[#0F0F0F]" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          {/* Grid Cards (9 items requested) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 text-left">
             
-            {/* Visual Side Column */}
-            <div className="lg:col-span-5 space-y-6">
-              <div className="relative group rounded-none overflow-hidden border border-white/10">
-                <img 
-                  src="https://images.unsplash.com/photo-1617886322168-72b886573c3c?q=80&w=800&auto=format&fit=crop" 
-                  alt="Platinum Automotive Repair shop diagnostics" 
-                  className="w-full h-[320px] sm:h-[400px] object-cover group-hover:scale-105 transition-transform duration-500 brightness-90"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-60" />
-                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
-                  <span className="text-xs font-mono tracking-widest text-[#D9D9D9] uppercase font-bold">Diagnostics Bay</span>
-                  <span className="text-white font-semibold text-xs py-1 px-2.5 rounded bg-black/80 border border-white/10">Unit 1 Pin Oak</span>
+            {[
+              { title: "Experienced Dentist", desc: "15+ years specializing in complex orthodontics and artistic cosmetic dentistry, delivering premium results in Kuwait.", icon: "Award" },
+              { title: "Advanced Technology", desc: "Equipped with state-of-the-art 3D intraoral diagnostic scanning, low-radiation digital radiography, and digital bite modeling.", icon: "Activity" },
+              { title: "Pain-Free Treatment", desc: "Prioritizing your physical peace of mind with gentle, micro-invasive tools and localized customized comfort parameters.", icon: "Smile" },
+              { title: "Personalized Care", desc: "We design highly customized treatment paths mapped specifically to your organic facial features and aesthetic aspirations.", icon: "Heart" },
+              { title: "Modern Equipment", desc: "Fully outfitted with the industry's finest ergonomic dental chairs, high-precision lasers, and quiet dental handpieces.", icon: "Sparkles" },
+              { title: "Sterile Environment", desc: "Exacting multi-stage hospital-grade chemical and heat sterilization protocols to guarantee absolute safety and hygiene.", icon: "ShieldCheck" },
+              { title: "Emergency Dental Care", desc: "Immediate same-day emergency triage and instant pain-reduction therapies for all acute dental toothaches.", icon: "Phone" },
+              { title: "Beautiful Smile Transformations", desc: "Artistic alignment and cosmetic shade adjustments configured to align seamlessly with your facial symmetry.", icon: "Gem" },
+              { title: "Patient-Centered Treatment", desc: "No rushed consults. We listen carefully and explain every step transparently to build lifelong trust.", icon: "ThumbsUp" }
+            ].map((item, index) => {
+              return (
+                <div 
+                  key={index} 
+                  className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-primary-teal/20 transition-all duration-300 group relative overflow-hidden"
+                >
+                  <div className="w-12 h-12 rounded-xl bg-teal-50 dark:bg-teal-950/30 flex items-center justify-center text-primary-teal dark:text-teal-400 mb-5 group-hover:bg-primary-teal group-hover:text-white transition-all duration-300">
+                    <Star size={20} className="text-luxury-gold shrink-0 group-hover:text-white transition-colors" />
+                  </div>
+                  <h3 className="font-display font-bold text-lg text-slate-800 dark:text-white group-hover:text-primary-teal dark:group-hover:text-teal-400 transition-colors">
+                    {item.title}
+                  </h3>
+                  <p className="text-slate-500 dark:text-slate-400 text-xs leading-relaxed mt-2.5">
+                    {item.desc}
+                  </p>
                 </div>
-              </div>
-
-              {/* Mini visual summary */}
-              <div className="glass rounded-none p-5 flex items-center gap-4">
-                <div className="w-12 h-12 rounded-none bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
-                  <Award size={20} className="text-[#D9D9D9]" />
-                </div>
-                <div>
-                  <h4 className="text-white font-black text-xs uppercase tracking-wider">Primacy in Craftsmanship</h4>
-                  <p className="text-neutral-400 text-xs mt-1 leading-relaxed">Using high-tier replacement filters and factory fluids matching OEM standards strictly.</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Content Side Column */}
-            <div className="lg:col-span-7 space-y-6 text-left">
-              <span className="text-xs font-mono font-bold tracking-[0.3em] text-[#D9D9D9] uppercase block">Platinum Standard</span>
-              
-              <div className="accent-line mb-2"></div>
-              
-              <h3 className="font-display font-black text-3xl sm:text-4xl text-white tracking-tight uppercase leading-none">
-                Experience. Quality.<br />
-                <span className="text-stroke">Reliability.</span>
-              </h3>
-              
-              <div className="space-y-4 text-sm sm:text-base text-neutral-300 leading-relaxed">
-                <p>
-                  At <strong className="text-white font-bold">Platinum Automotive Repair</strong>, we stand as Niagara Falls' premier repair facility committed to delivering premium automotive maintenance solutions and honest diagnostics with meticulous care.
-                </p>
-                <p className="font-light">
-                  Whether handling general auto repairs, synthetic oil changes, complex wheel alignments, suspension systems, steering, or in-depth engine code resolution, our experienced technicians treat every vehicle with total precision. We believe in high-integrity scheduling, clear estimates, and premium replacement components.
-                </p>
-              </div>
-
-              {/* 6 Feature Highlights Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6 border-t border-white/10">
-                <div className="flex items-start gap-2.5">
-                  <div className="w-5 h-5 rounded-none bg-white/5 border border-white/10 flex items-center justify-center text-white shrink-0 mt-0.5">
-                    <Check size={12} />
-                  </div>
-                  <div>
-                    <h5 className="font-bold text-xs text-white uppercase tracking-wider">Certified Technicians</h5>
-                    <p className="text-neutral-400 text-xs mt-0.5">Master mechanics skilled across import & domestic standards.</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2.5">
-                  <div className="w-5 h-5 rounded-none bg-white/5 border border-white/10 flex items-center justify-center text-white shrink-0 mt-0.5">
-                    <Check size={12} />
-                  </div>
-                  <div>
-                    <h5 className="font-bold text-xs text-white uppercase tracking-wider">Honest Pricing</h5>
-                    <p className="text-neutral-400 text-xs mt-0.5">Flat-rate quotes with zero hidden surprises or pushy sell-offs.</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2.5">
-                  <div className="w-5 h-5 rounded-none bg-white/5 border border-white/10 flex items-center justify-center text-white shrink-0 mt-0.5">
-                    <Check size={12} />
-                  </div>
-                  <div>
-                    <h5 className="font-bold text-xs text-white uppercase tracking-wider">Advanced Diagnostics</h5>
-                    <p className="text-neutral-400 text-xs mt-0.5">OEM-grade analytical scan equipment to resolve system faults.</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2.5">
-                  <div className="w-5 h-5 rounded-none bg-white/5 border border-white/10 flex items-center justify-center text-white shrink-0 mt-0.5">
-                    <Check size={12} />
-                  </div>
-                  <div>
-                    <h5 className="font-bold text-xs text-white uppercase tracking-wider">Quality Parts</h5>
-                    <p className="text-neutral-400 text-xs mt-0.5">Only premium lubricants and original durability parts.</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2.5">
-                  <div className="w-5 h-5 rounded-none bg-white/5 border border-white/10 flex items-center justify-center text-white shrink-0 mt-0.5">
-                    <Check size={12} />
-                  </div>
-                  <div>
-                    <h5 className="font-bold text-xs text-white uppercase tracking-wider">Fast Turnaround</h5>
-                    <p className="text-neutral-400 text-xs mt-0.5">Prompt, highly efficient bays to get you safely on your way.</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2.5">
-                  <div className="w-5 h-5 rounded-none bg-white/5 border border-white/10 flex items-center justify-center text-white shrink-0 mt-0.5">
-                    <Check size={12} />
-                  </div>
-                  <div>
-                    <h5 className="font-bold text-xs text-white uppercase tracking-wider">Hospitality Focus</h5>
-                    <p className="text-neutral-400 text-xs mt-0.5">Top rated hospitality with direct, friendly reporting pipelines.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
+              );
+            })}
 
           </div>
+
         </div>
       </section>
 
-
-      {/* SERVICES SECTION */}
-      <section id="services" className="py-20 md:py-28 bg-[#0F0F0F] relative border-t border-white/5">
+      {/* DENTAL SERVICES SECTION */}
+      <section id="services" className="py-20 md:py-24 bg-white dark:bg-slate-950 relative transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           
-          {/* Header */}
-          <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-            <span className="text-xs font-mono font-bold tracking-[0.3em] text-[#D9D9D9] uppercase block mb-3">Mechanical Profiles</span>
-            
-            <div className="accent-line mx-auto mb-4"></div>
-
-            <h3 className="font-display font-black text-3xl sm:text-4xl text-white tracking-tight mb-4 uppercase">
-              Our Automotive <span className="text-stroke">Capabilities</span>
-            </h3>
-            <p className="text-neutral-400 text-sm sm:text-base leading-relaxed font-light">
-              We specialize in 42 critical automotive diagnoses, replacements, and alignments to keep your foreign, domestic, or light commercial fleet running in pristine condition.
+          <div className="text-center">
+            <span className="text-xs font-bold tracking-[0.3em] text-luxury-gold uppercase block">Premium Dental Solutions</span>
+            <div className="accent-line mx-auto mt-2.5 mb-4"></div>
+            <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-slate-800 dark:text-white tracking-tight">
+              Clinical & <span className="text-primary-teal dark:text-teal-400 font-serif italic font-normal">Cosmetic Specialty Services</span>
+            </h2>
+            <p className="text-slate-500 dark:text-slate-400 text-sm max-w-2xl mx-auto mt-3 mb-10">
+              Browse through our 21 clinical, aesthetic, and orthodontic dental specialties. Refine by category or use the interactive smart search below.
             </p>
           </div>
 
-          {/* Interactive Search Index & Category Sliders */}
-          <div className="mb-10 space-y-6">
+          {/* Interactive Search & Category Filter Controls */}
+          <div className="bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 rounded-2xl p-4 mb-10 max-w-4xl mx-auto flex flex-col md:flex-row gap-4 items-center justify-between shadow-sm">
             
             {/* Search Input */}
-            <div className="relative max-w-md mx-auto">
-              <input 
-                type="text" 
-                placeholder="Search all 42 services (e.g. Brake, Transmission)..." 
+            <div className="relative w-full md:w-80">
+              <input
+                type="text"
+                placeholder="Search services (e.g. Aligners, Veneers)..."
                 value={searchQuery}
-                aria-label="Search all 42 services"
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-none pl-11 pr-4 py-3 text-sm text-neutral-200 placeholder-neutral-500 focus:border-white focus:ring-1 focus:ring-white outline-none transition-all font-mono"
+                className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-slate-800 dark:text-white outline-none focus:border-primary-teal focus:ring-1 focus:ring-primary-teal transition-all"
               />
-              <Search size={16} className="absolute left-4 top-3.5 text-neutral-500 pointer-events-none" />
+              <Search size={14} className="absolute left-3.5 top-3.5 text-slate-400 pointer-events-none" />
               {searchQuery && (
                 <button 
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3.5 top-3.5 text-xs text-neutral-500 hover:text-white"
+                  className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-white"
                 >
-                  Clear
+                  <X size={12} />
                 </button>
               )}
             </div>
 
-            {/* Category Filter Pills (Scroller) */}
-            <div className="flex flex-wrap justify-center items-center gap-2 max-w-4xl mx-auto">
-              {serviceCategories.map((cat, idx) => (
+            {/* Categories Horizontal Slider */}
+            <div className="flex flex-wrap items-center justify-center gap-1.5 w-full md:w-auto">
+              {serviceCategories.map((category) => (
                 <button
-                  key={idx}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-4 py-2 rounded-none text-[10px] font-black tracking-[0.15em] uppercase border transition-all cursor-pointer ${
-                    selectedCategory === cat 
-                      ? 'bg-white text-black border-white font-extrabold' 
-                      : 'bg-white/5 text-neutral-400 border-white/10 hover:border-white/30 hover:text-white'
+                  key={category}
+                  onClick={() => setSelectedCategory(category)}
+                  className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                    selectedCategory === category
+                      ? 'bg-primary-teal text-white shadow-sm'
+                      : 'bg-white hover:bg-slate-100 dark:bg-slate-950 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
                   }`}
                 >
-                  {cat === 'All' ? 'All 42 Services' : cat}
+                  {category.replace(' Dentistry', '').replace(' Care', '')}
                 </button>
               ))}
             </div>
 
           </div>
 
-          {/* Services Dynamic Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredServices.length > 0 ? (
-              filteredServices.map((service, idx) => {
-                // Category Specific styling helper
-                let iconElement = <Wrench size={18} className="text-[#D9D9D9]" />;
-                if (service.category === 'Diagnostic') iconElement = <Gauge size={18} className="text-[#D9D9D9]" />;
-                if (service.category === 'Maintenance') iconElement = <Wrench size={18} className="text-[#D9D9D9]" />;
-                if (service.category === 'Brakes') iconElement = <ShieldAlert size={18} className="text-[#D9D9D9]" />;
-                if (service.category === 'Tires') iconElement = <Disc size={18} className="text-[#D9D9D9]" />;
-                if (service.category === 'Engine & Electrical') iconElement = <Gauge size={18} className="text-[#D9D9D9]" />;
-                if (service.category === 'Heating & A/C') iconElement = <Wind size={18} className="text-[#D9D9D9]" />;
-
+          {/* Grid Layout of Services */}
+          {filteredServices.length === 0 ? (
+            <div className="bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl p-12 text-center max-w-lg mx-auto">
+              <AlertCircle size={32} className="text-luxury-gold mx-auto mb-3 animate-bounce" />
+              <h3 className="font-display font-semibold text-lg text-slate-800 dark:text-white">No Services Found</h3>
+              <p className="text-slate-500 dark:text-slate-400 text-xs mt-1">
+                We couldn't find any services matching "<span className="font-semibold text-primary-teal dark:text-teal-400">{searchQuery}</span>". Try refining your search query.
+              </p>
+              <button 
+                onClick={() => { setSearchQuery(''); setSelectedCategory('All'); }}
+                className="mt-4 px-4 py-2 bg-primary-teal hover:bg-teal-700 text-white rounded-lg text-xs font-bold uppercase tracking-wider"
+              >
+                Clear Filters
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredServices.map((service, index) => {
                 return (
                   <div 
-                    key={idx}
-                    className="glass rounded-none p-6 hover:border-white transition-all duration-300 flex flex-col justify-between group h-full relative"
+                    key={index} 
+                    className="bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-primary-teal/30 transition-all duration-300 shadow-sm relative group"
                   >
                     <div>
-                      {/* Card meta */}
-                      <div className="flex justify-between items-center mb-4">
-                        <span className="inline-block px-2.5 py-0.5 rounded-none text-[10px] font-black tracking-wider uppercase bg-white/5 border border-white/10 text-neutral-400">
-                          {service.category}
-                        </span>
-                        <div className="w-8 h-8 rounded-none bg-white/5 border border-white/10 flex items-center justify-center">
-                          {iconElement}
+                      {/* Premium Icon Badge */}
+                      <div className="flex justify-between items-start mb-4">
+                        <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-950/30 border border-teal-100/30 flex items-center justify-center text-primary-teal dark:text-teal-400">
+                          <Activity size={16} className="text-luxury-gold" />
                         </div>
+                        <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-2 py-0.5 rounded-full">
+                          {service.category.replace(' Dentistry', '')}
+                        </span>
                       </div>
 
-                      <h4 className="font-display font-black text-base text-white tracking-wider uppercase group-hover:text-white mb-2">
+                      <h3 className="font-display font-extrabold text-lg text-slate-800 dark:text-white">
                         {service.name}
-                      </h4>
-                      <p className="text-neutral-400 text-xs leading-relaxed font-light mb-6">
+                      </h3>
+                      <p className="text-slate-500 dark:text-slate-400 text-xs leading-relaxed mt-2.5 line-clamp-3">
                         {service.description}
                       </p>
                     </div>
 
-                    <div className="flex justify-between items-center pt-3 border-t border-white/5">
-                      <span className="text-[10px] text-neutral-500 font-mono">Status: Available</span>
+                    <div className="flex items-center gap-2 pt-6 mt-4 border-t border-slate-200/50 dark:border-slate-800/50">
+                      <button 
+                        onClick={() => setSelectedServiceDetail(service)}
+                        className="flex-1 h-9 inline-flex items-center justify-center bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all"
+                      >
+                        Learn More
+                      </button>
                       <button 
                         onClick={() => handleBookingRedirect(service.name)}
-                        className="text-[11px] font-bold uppercase tracking-wider text-[#D9D9D9] group-hover:text-white group-hover:translate-x-1 transition-all flex items-center gap-1"
+                        className="flex-1 h-9 inline-flex items-center justify-center bg-primary-teal hover:bg-teal-700 text-white rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all"
                       >
-                        Book This <ChevronRight size={12} />
+                        Book Slot
                       </button>
                     </div>
+
                   </div>
                 );
-              })
-            ) : (
-              <div className="col-span-full py-16 text-center bg-white/5 rounded-none border border-dashed border-white/15">
-                <p className="text-neutral-500 text-sm">No services matching "{searchQuery}" could be found. Search again or call us at (905) 354-8999.</p>
+              })}
+            </div>
+          )}
+
+        </div>
+      </section>
+
+      {/* DETAILED SERVICE OVERLAY DIALOG / MODAL */}
+      {selectedServiceDetail && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+          <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl max-w-xl w-full p-6 sm:p-8 shadow-2xl relative animate-fade-in text-left">
+            <button 
+              onClick={() => setSelectedServiceDetail(null)}
+              className="absolute top-5 right-5 p-1 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-white"
+            >
+              <X size={20} />
+            </button>
+
+            <div className="flex items-center gap-3.5 mb-4">
+              <div className="w-12 h-12 rounded-xl bg-teal-50 dark:bg-teal-950/40 flex items-center justify-center text-primary-teal dark:text-teal-400">
+                <Star size={22} className="text-luxury-gold" />
+              </div>
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-luxury-gold block">{selectedServiceDetail.category}</span>
+                <h3 className="font-display font-bold text-2xl text-slate-800 dark:text-white">{selectedServiceDetail.name}</h3>
+              </div>
+            </div>
+
+            <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed mb-6">
+              {selectedServiceDetail.description}
+            </p>
+
+            <div className="mb-6">
+              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-3">Expected Treatment Timeline:</span>
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800 text-xs font-semibold text-primary-teal dark:text-teal-400">
+                <Clock size={13} className="text-luxury-gold" />
+                {selectedServiceDetail.duration}
+              </span>
+            </div>
+
+            <div className="mb-8">
+              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-3">Core Clinical Benefits:</span>
+              <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
+                {selectedServiceDetail.benefits.map((benefit, i) => (
+                  <li key={i} className="flex items-center gap-2">
+                    <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />
+                    <span>{benefit}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="flex gap-3">
+              <button 
+                onClick={() => setSelectedServiceDetail(null)}
+                className="flex-1 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 py-3 rounded-xl transition-all font-semibold text-xs uppercase tracking-wider border border-slate-200 dark:border-slate-700"
+              >
+                Close Window
+              </button>
+              <button 
+                onClick={() => {
+                  handleBookingRedirect(selectedServiceDetail.name);
+                  setSelectedServiceDetail(null);
+                }}
+                className="flex-1 bg-primary-teal hover:bg-teal-700 text-white py-3 rounded-xl transition-all font-bold text-xs uppercase tracking-wider shadow-lg shadow-teal-700/15"
+              >
+                Book This Treatment
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ABOUT DR. FIZA */}
+      <section id="about" className="py-20 md:py-24 bg-slate-50 dark:bg-[#071111]/40 border-t border-slate-100 dark:border-slate-800/80 transition-colors duration-300 relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            
+            {/* Visual Portrait Placeholder Side (Left Column) */}
+            <div className="lg:col-span-5 space-y-6 text-left relative">
+              <div className="relative group rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800/80 shadow-xl bg-white dark:bg-slate-900">
+                <img 
+                  src="https://images.unsplash.com/photo-1594824813573-246434de83fb?q=80&w=800&auto=format&fit=crop" 
+                  alt="Dr. Fiza - Orthodontics & Cosmetic Dentistry Specialist" 
+                  className="w-full h-[400px] object-cover object-top hover:scale-105 transition-transform duration-500 brightness-95"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent opacity-80" />
+                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
+                  <span className="text-xs font-semibold tracking-wider text-luxury-gold">Dr. Fiza, DDS, MSD</span>
+                  <span className="text-[10px] uppercase font-bold py-1 px-2.5 rounded bg-black/80 border border-white/10">MedC Shaab Al Bahari</span>
+                </div>
+              </div>
+
+              {/* Patient Philosophy Box */}
+              <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-100 dark:border-slate-800 flex items-center gap-4 shadow-sm">
+                <div className="w-12 h-12 rounded-xl bg-teal-50 dark:bg-teal-950/50 flex items-center justify-center shrink-0">
+                  <Heart size={20} className="text-primary-teal dark:text-teal-400" />
+                </div>
+                <div>
+                  <h4 className="text-slate-800 dark:text-white font-bold text-xs uppercase tracking-wider">Patient-First Philosophy</h4>
+                  <p className="text-slate-500 dark:text-slate-400 text-xs mt-1 leading-relaxed">Comfort-driven, anxiety-free dentistry where we prioritize your complete diagnostic peace of mind.</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Narrative Content Side (Right Column) */}
+            <div className="lg:col-span-7 space-y-6 text-left">
+              <span className="text-xs font-bold tracking-[0.3em] text-luxury-gold uppercase block">About Dr. Fiza</span>
+              <div className="accent-line mb-2"></div>
+              
+              <h3 className="font-display font-extrabold text-3xl sm:text-4xl text-slate-800 dark:text-white leading-tight">
+                Meet Dr. Fiza, <br />
+                <span className="text-primary-teal dark:text-teal-400 font-serif italic font-normal">Orthodontist & Aesthetic Creator</span>
+              </h3>
+              
+              <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
+                With over 15 years of certified expertise, Dr. Fiza is one of Kuwait's premier providers of luxury cosmetic dentistry and modern clinical orthodontics. We believe a smile makeover is not just a treatment—it is a tailored architectural blueprint engineered specifically to highlight your facial symmetry and organic beauty.
+              </p>
+
+              <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
+                Our clinic located at the state-of-the-art **MedC in Shaab Al Bahari** merges clinical precision with a tranquil, elegant environment. Backed by 3D digital examinations, computerized bite alignment, and sterile surgical suites, we ensure children, adults, and international professionals experience high-end dental mastery.
+              </p>
+
+              {/* Core Attributes Bullets */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-200/50 dark:border-slate-800/80">
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 size={16} className="text-primary-teal dark:text-teal-400 shrink-0 mt-0.5" />
+                  <div>
+                    <h5 className="font-bold text-slate-800 dark:text-white text-xs uppercase tracking-wider">Orthodontic Expertise</h5>
+                    <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5 leading-normal">Clinical master of braces, clear aligners, and growth guidance.</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 size={16} className="text-primary-teal dark:text-teal-400 shrink-0 mt-0.5" />
+                  <div>
+                    <h5 className="font-bold text-slate-800 dark:text-white text-xs uppercase tracking-wider">Aesthetic Customization</h5>
+                    <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5 leading-normal">Artistically crafted veneers, whitening, and full makeovers.</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 size={16} className="text-primary-teal dark:text-teal-400 shrink-0 mt-0.5" />
+                  <div>
+                    <h5 className="font-bold text-slate-800 dark:text-white text-xs uppercase tracking-wider">Advanced Dental Tech</h5>
+                    <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5 leading-normal">3D scans, digital alignment simulations, and clinical lasers.</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 size={16} className="text-primary-teal dark:text-teal-400 shrink-0 mt-0.5" />
+                  <div>
+                    <h5 className="font-bold text-slate-800 dark:text-white text-xs uppercase tracking-wider">Comfortable Atmosphere</h5>
+                    <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5 leading-normal">Gentle pain-free care designed to reduce clinical anxiety.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-4 text-left">
                 <button 
-                  onClick={() => { setSearchQuery(''); setSelectedCategory('All'); }}
-                  className="mt-4 text-xs font-semibold uppercase tracking-widest text-white underline"
+                  onClick={() => document.getElementById('conversion-hub')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                  className="bg-primary-teal hover:bg-teal-700 text-white font-bold py-3 px-6 rounded-xl text-xs uppercase tracking-wider transition-all duration-300 shadow-md inline-flex items-center gap-2"
                 >
-                  Clear Filters
+                  Schedule A Private Consultation
+                  <ArrowRight size={13} />
                 </button>
               </div>
-            )}
-          </div>
 
+            </div>
+
+          </div>
         </div>
       </section>
 
-
-      {/* WHY CHOOSE US & ANIMATED COUNTERS */}
-      <section id="why-choose-us" className="py-20 md:py-28 bg-[#0F0F0F] border-t border-neutral-900/80 relative">
+      {/* SMILE BEFORE & AFTER GALLERY */}
+      <section id="gallery" className="py-20 md:py-24 bg-white dark:bg-slate-950 transition-colors duration-300 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-mono font-bold tracking-[0.3em] text-[#D9D9D9] uppercase block mb-3">Outstanding Trust</span>
-            
-            <div className="accent-line mx-auto mb-4"></div>
-
-            <h3 className="font-display font-black text-3xl sm:text-4xl text-white tracking-tight mb-4 uppercase">
-              Why NiagaraFalls Chooses <span className="text-stroke">Platinum</span>
-            </h3>
-            <p className="text-neutral-400 text-sm sm:text-base leading-relaxed font-light">
-              We focus on uncompromising quality, state-of-the-art repair tools, and straight-dealing customer relations. Read our key trust card benchmarks.
+          <div className="text-center mb-12">
+            <span className="text-xs font-bold tracking-[0.3em] text-luxury-gold uppercase block">Smile transformations</span>
+            <div className="accent-line mx-auto mt-2.5 mb-4"></div>
+            <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-slate-800 dark:text-white tracking-tight">
+              Clinical & <span className="text-primary-teal dark:text-teal-400 font-serif italic font-normal">Aesthetic Gallery</span>
+            </h2>
+            <p className="text-slate-500 dark:text-slate-400 text-sm max-w-2xl mx-auto mt-3">
+              Witness the power of precision dental alignments. Toggle through our specialist tabs below to view real smile results.
             </p>
           </div>
 
-          {/* Trust Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-20">
-            {/* Card 1 */}
-            <div className="glass rounded-none p-6 relative group">
-              <div className="w-10 h-10 rounded-none bg-white/5 border border-white/10 flex items-center justify-center text-white mb-4">
-                <Users size={18} />
-              </div>
-              <h4 className="font-display font-black text-xs uppercase tracking-[0.2em] text-white mb-2">Skilled Technicians</h4>
-              <p className="text-neutral-400 text-xs leading-relaxed font-light">
-                Our technicians are fully certified on modern foreign, domestic, and imported vehicles with recurrent training matrices.
-              </p>
-            </div>
-
-            {/* Card 2 */}
-            <div className="glass rounded-none p-6 relative group">
-              <div className="w-10 h-10 rounded-none bg-white/5 border border-white/10 flex items-center justify-center text-white mb-4">
-                <Wrench size={18} />
-              </div>
-              <h4 className="font-display font-black text-xs uppercase tracking-[0.2em] text-white mb-2">Advanced Equipment</h4>
-              <p className="text-neutral-400 text-xs leading-relaxed font-light">
-                Utilizing state-of-the-art computer scanning scopes, laser aligners, and diagnostic monitors to isolate problems accurately.
-              </p>
-            </div>
-
-            {/* Card 3 */}
-            <div className="glass rounded-none p-6 relative group">
-              <div className="w-10 h-10 rounded-none bg-white/5 border border-white/10 flex items-center justify-center text-white mb-4">
-                <ShieldCheck size={18} />
-              </div>
-              <h4 className="font-display font-black text-xs uppercase tracking-[0.2em] text-white mb-2">Reliable Repairs</h4>
-              <p className="text-neutral-400 text-xs leading-relaxed font-light">
-                Every component swap and physical repair matches original factory clearances to ensure absolute long-lasting system durability.
-              </p>
-            </div>
-
-            {/* Card 4 */}
-            <div className="glass rounded-none p-6 relative group">
-              <div className="w-10 h-10 rounded-none bg-white/5 border border-white/10 flex items-center justify-center text-white mb-4">
-                <Mail size={18} />
-              </div>
-              <h4 className="font-display font-black text-xs uppercase tracking-[0.2em] text-white mb-2">Transparent Reports</h4>
-              <p className="text-[#A3A3A3] text-xs leading-relaxed font-light">
-                We walk you through every computer scan and pricing item beforehand. No works are ever performed without your direct okay.
-              </p>
-            </div>
-
-            {/* Card 5 */}
-            <div className="glass rounded-none p-6 relative group">
-              <div className="w-10 h-10 rounded-none bg-white/5 border border-white/10 flex items-center justify-center text-white mb-4">
-                <FileText size={18} />
-              </div>
-              <h4 className="font-display font-black text-xs uppercase tracking-[0.2em] text-white mb-2">Competitive Pricing</h4>
-              <p className="text-[#A3A3A3] text-xs leading-relaxed font-light">
-                Flat repair rate frameworks offering highly competitive prices compared to exorbitant dealership billing matrices.
-              </p>
-            </div>
-
-            {/* Card 6 */}
-            <div className="glass rounded-none p-6 relative group">
-              <div className="w-10 h-10 rounded-none bg-white/5 border border-white/10 flex items-center justify-center text-white mb-4">
-                <Compass size={18} />
-              </div>
-              <h4 className="font-display font-black text-xs uppercase tracking-[0.2em] text-white mb-2">Local Reputation</h4>
-              <p className="text-[#A3A3A3] text-xs leading-relaxed font-light">
-                Deeply integrated into the Niagara Falls and Niagara Region community as an honest, family-recommended mechanic destination.
-              </p>
-            </div>
-          </div>
-
-          {/* Animated Statistics Counters */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 pt-12 border-t border-white/10 glass rounded-none p-8">
-            <div className="text-center">
-              <span className="block font-display font-black text-3xl sm:text-5xl lg:text-6xl text-white tracking-[-0.03em] mb-2 uppercase">
-                {counters.vehicles.toLocaleString()}+
-              </span>
-              <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#D9D9D9]">Vehicles Serviced</span>
-            </div>
-            <div className="text-center">
-              <span className="block font-display font-black text-3xl sm:text-5xl lg:text-6xl text-white tracking-[-0.03em] mb-2 uppercase">
-                {counters.customers.toLocaleString()}+
-              </span>
-              <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#D9D9D9]">Happy Customers</span>
-            </div>
-            <div className="text-center">
-              <span className="block font-display font-black text-3xl sm:text-5xl lg:text-6xl text-white tracking-[-0.03em] mb-2 uppercase">
-                {counters.years}+
-              </span>
-              <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#D9D9D9]">Years of Experience</span>
-            </div>
-            <div className="text-center">
-              <span className="block font-display font-black text-3xl sm:text-5xl lg:text-6xl text-white tracking-[-0.03em] mb-2 uppercase">
-                {counters.maintenance.toLocaleString()}+
-              </span>
-              <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#D9D9D9]">Maintenance Units</span>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-
-      {/* SERVICE AREAS SECTION */}
-      <section className="py-16 bg-[#0F0F0F] border-b border-white/5 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="glass rounded-none p-8 flex flex-col md:flex-row justify-between items-center gap-8">
-            <div className="text-left space-y-2">
-              <div className="inline-flex items-center gap-1.5 text-xs text-neutral-400 font-mono uppercase">
-                <MapPin size={14} className="text-[#D9D9D9]" />
-                <span>Regional Target Markets</span>
-              </div>
-              <h3 className="font-display font-black tracking-wider text-xl uppercase text-white">Serving Our Niagara Communities</h3>
-              <p className="text-neutral-400 text-xs leading-relaxed max-w-xl font-light">
-                Platinum Automotive Repair guarantees fast towing pipelines, priority emergency slots, and convenient key drop-off schemes across all major Niagara Region municipalities:
-              </p>
-            </div>
-
-            {/* List of areas styled in grid-chips */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 w-full md:w-auto shrink-0">
-              {['Niagara Falls', 'St. Catharines', 'Welland', 'Thorold', 'Fort Erie', 'Niagara-on-the-Lake', 'Niagara Region'].map((item, idx) => (
-                <div 
-                  key={idx} 
-                  className="bg-white/5 border border-white/10 rounded-none py-2.5 px-4 text-[10px] font-black tracking-widest font-mono text-[#D9D9D9] text-center uppercase"
-                >
-                  {item}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-
-      {/* TESTIMONIALS SECTION */}
-      <section id="testimonials" className="py-20 md:py-28 bg-[#0F0F0F] relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-mono font-bold tracking-[0.3em] text-[#D9D9D9] uppercase block mb-3">Client Reviews</span>
-            
-            <div className="accent-line mx-auto mb-4"></div>
-
-            <h3 className="font-display font-black text-3xl sm:text-4xl text-white tracking-tight mb-4 uppercase">
-              Word of <span className="text-stroke">Mouth</span>
-            </h3>
-            <p className="text-neutral-400 text-sm sm:text-base leading-relaxed font-light">
-              We prioritize total honest diagnostics and pristine mechanical repairs. Read these detailed reviews left by our verified Niagara customers.
-            </p>
-          </div>
-
-          {/* Testimonials Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {TESTIMONIALS.map((review, idx) => (
-              <div 
-                key={idx} 
-                className="glass rounded-none p-6 flex flex-col justify-between hover:border-white/35 transition-all duration-300"
+          {/* Gallery Category Selection Tabs */}
+          <div className="flex flex-wrap items-center justify-center gap-1.5 mb-10 max-w-2xl mx-auto">
+            {Object.keys(galleryItems).map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveGalleryTab(tab)}
+                className={`px-4 py-2 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                  activeGalleryTab === tab
+                    ? 'bg-primary-teal text-white shadow-sm'
+                    : 'bg-slate-50 hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
+                }`}
               >
-                <div>
-                  {/* Rating Stars */}
-                  <div className="flex items-center gap-1 mb-4" aria-label="5 out of 5 stars rating">
-                    {[...Array(review.rating)].map((_, i) => (
-                      <Star key={i} size={14} fill="#D9D9D9" className="text-[#D9D9D9]" />
-                    ))}
-                  </div>
-
-                  {/* Comment */}
-                  <p className="text-neutral-300 text-xs sm:text-sm leading-relaxed mb-6 font-light italic">
-                    "{review.text}"
-                  </p>
-                </div>
-
-                <div className="pt-4 border-t border-white/5 flex justify-between items-center">
-                  <div>
-                    <h5 className="text-white font-black text-xs uppercase tracking-wider">{review.name}</h5>
-                    <span className="text-[10px] text-neutral-500 font-mono">{review.location}</span>
-                  </div>
-                  <div className="text-right">
-                    <span className="inline-block px-2.5 py-1 rounded-none text-[8px] font-black font-mono tracking-widest uppercase bg-white/5 border border-white/10 text-neutral-400">
-                      {review.serviceReceived}
-                    </span>
-                  </div>
-                </div>
-              </div>
+                {tab}
+              </button>
             ))}
           </div>
 
+          {/* Active Comparison Frame */}
+          <div className="max-w-4xl mx-auto bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-4 sm:p-6 rounded-2xl shadow-lg">
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+              
+              {/* Before Case Frame */}
+              <div className="relative group rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100">
+                <img 
+                  src={galleryItems[activeGalleryTab].before} 
+                  alt={`${activeGalleryTab} before treatment`} 
+                  className="w-full h-72 object-cover object-center"
+                />
+                <div className="absolute top-4 left-4 bg-slate-900/80 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full border border-white/10">
+                  Initial Case
+                </div>
+              </div>
+
+              {/* After Case Frame */}
+              <div className="relative group rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100">
+                <img 
+                  src={galleryItems[activeGalleryTab].after} 
+                  alt={`${activeGalleryTab} after treatment`} 
+                  className="w-full h-72 object-cover object-center"
+                />
+                <div className="absolute top-4 left-4 bg-emerald-600/95 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full border border-white/10">
+                  Transformed Smile
+                </div>
+              </div>
+
+            </div>
+
+            {/* Gallery Item Details Copy */}
+            <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4 text-left">
+              <div className="space-y-1">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-luxury-gold">Clinical Profile Summary</span>
+                <h4 className="font-display font-bold text-slate-800 dark:text-white text-base">
+                  {activeGalleryTab} Custom Realignment
+                </h4>
+                <p className="text-slate-500 dark:text-slate-400 text-xs">
+                  {galleryItems[activeGalleryTab].desc}
+                </p>
+              </div>
+              <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 py-2.5 rounded-xl shrink-0 text-center">
+                <span className="block text-[9px] uppercase font-bold text-slate-400">Treatment Duration</span>
+                <span className="text-primary-teal dark:text-teal-400 font-bold text-sm">{galleryItems[activeGalleryTab].duration}</span>
+              </div>
+            </div>
+
+          </div>
+
         </div>
       </section>
 
+      {/* LUXURY FULL WIDTH APPOINTMENT CTA */}
+      <section className="bg-primary-teal text-white py-16 relative overflow-hidden text-center transition-all">
+        {/* Abstract vector shape overlay */}
+        <div className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-15" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?q=80&w=1200')" }} />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0F766E] to-[#0A4A45]" />
+        
+        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 z-10 space-y-6">
+          <span className="text-xs font-bold uppercase tracking-[0.3em] text-luxury-gold">Transform your dental health</span>
+          <h2 className="font-display font-extrabold text-3xl sm:text-5xl tracking-tight leading-none text-white">
+            Ready to Transform Your Smile?
+          </h2>
+          <p className="text-slate-200 text-sm sm:text-base max-w-xl mx-auto">
+            Get early dental screening, correct crowded alignment, or request a complete cosmetic assessment today from Dr. Fiza in Kuwait.
+          </p>
 
-      {/* FAQ SECTION */}
-      <section id="faq" className="py-20 bg-[#0F0F0F] border-t border-white/5 relative">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 max-w-md mx-auto pt-4">
+            <button
+              onClick={() => {
+                setActiveFormTab('appointment');
+                document.getElementById('conversion-hub')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }}
+              className="w-full sm:w-auto px-7 py-3 bg-luxury-gold hover:bg-amber-600 text-white font-bold text-xs uppercase tracking-widest rounded-xl transition-all shadow-md shadow-amber-500/10"
+            >
+              Book Appointment
+            </button>
+            <a
+              href="https://wa.me/96566391083"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full sm:w-auto px-7 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs uppercase tracking-widest rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
+            >
+              <MessageCircle size={15} />
+              WhatsApp
+            </a>
+            <a
+              href="tel:+96566391083"
+              className="w-full sm:w-auto px-7 py-3 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs uppercase tracking-widest rounded-xl transition-all"
+            >
+              Call Clinic
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* TREATMENT PROCESS BENTO TIMELINE */}
+      <section className="py-20 md:py-24 bg-bg-light dark:bg-[#071111]/40 border-b border-slate-100 dark:border-slate-800/80 transition-colors duration-300 relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
           
-          <div className="text-center max-w-3xl mx-auto mb-14">
-            <span className="text-xs font-mono font-bold tracking-[0.3em] text-[#D9D9D9] uppercase block mb-3">Common Inquiries</span>
-            
-            <div className="accent-line mx-auto mb-4"></div>
-
-            <h3 className="font-display font-black text-3xl sm:text-4xl text-white tracking-tight mb-4 uppercase">
-              Answers from <span className="text-stroke">the Shop</span>
-            </h3>
-            <p className="text-neutral-400 text-sm leading-relaxed font-light">
-              We believe in total transparency. Explore frequently asked questions regarding our scheduling, fluid maintenance, and light commercial capabilities.
+          <div className="text-center mb-16">
+            <span className="text-xs font-bold tracking-[0.3em] text-luxury-gold uppercase block">The journey to perfection</span>
+            <div className="accent-line mx-auto mt-2.5 mb-4"></div>
+            <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-slate-800 dark:text-white tracking-tight">
+              Your Guided <span className="text-primary-teal dark:text-teal-400 font-serif italic font-normal">Treatment Process</span>
+            </h2>
+            <p className="text-slate-500 dark:text-slate-400 text-sm max-w-2xl mx-auto mt-3">
+              How we coordinate your aesthetic and structural alignment at Dr. Fiza's Kuwait clinic, step-by-step.
             </p>
           </div>
 
-          {/* Accordion List */}
-          <div className="space-y-3.5">
-            {FAQS.map((faq, idx) => {
-              const isActive = activeFaq === idx;
+          {/* Process Timeline Steps (5 steps requested) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 text-left relative z-10">
+            
+            {[
+              { step: "01", name: "Consultation", desc: "A private consultation with Dr. Fiza to map out your general oral health and alignment goals." },
+              { step: "02", name: "Digital Exam", desc: "Taking non-invasive 3D intraoral diagnostic scans and high-res low-radiation x-ray models." },
+              { step: "03", name: "Personalized Plan", desc: "Reviewing computer simulations showing expected tooth migration pathways and timeline." },
+              { step: "04", name: "Treatment", desc: "Fitting ceramic braces, starting clear aligner sets, or placing custom ceramic restorations." },
+              { step: "05", name: "Beautiful Smile", desc: "Completing treatment. Releasing you with stunning, symmetrical teeth and lifetime retainers." }
+            ].map((proc, index) => {
+              return (
+                <div key={index} className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-6 rounded-2xl shadow-sm relative group flex flex-col justify-between">
+                  <div>
+                    <div className="flex justify-between items-center mb-4">
+                      <span className="font-mono text-3xl font-extrabold text-teal-100 dark:text-teal-950/70 group-hover:text-primary-teal/20 transition-colors">
+                        {proc.step}
+                      </span>
+                      <CheckCircle2 size={16} className="text-luxury-gold group-hover:scale-110 transition-transform" />
+                    </div>
+                    <h3 className="font-display font-extrabold text-base text-slate-800 dark:text-white mb-2">
+                      {proc.name}
+                    </h3>
+                    <p className="text-slate-500 dark:text-slate-400 text-xs leading-relaxed">
+                      {proc.desc}
+                    </p>
+                  </div>
+                  
+                  {/* Visual direction caret on large displays */}
+                  {index < 4 && (
+                    <div className="hidden lg:block absolute top-1/2 -right-3.5 -translate-y-1/2 z-20 bg-white dark:bg-slate-900 p-1 border border-slate-100 dark:border-slate-800 rounded-full shadow-md text-primary-teal">
+                      <ChevronRight size={14} />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+          </div>
+
+        </div>
+      </section>
+
+      {/* TESTIMONIALS SLIDER */}
+      <section id="reviews" className="py-20 md:py-24 bg-white dark:bg-slate-950 transition-colors duration-300 relative">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          
+          <div className="text-center mb-12">
+            <span className="text-xs font-bold tracking-[0.3em] text-luxury-gold uppercase block">Patient Testimonials</span>
+            <div className="accent-line mx-auto mt-2.5 mb-4"></div>
+            <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-slate-800 dark:text-white tracking-tight">
+              Trusted by <span className="text-primary-teal dark:text-teal-400 font-serif italic font-normal">Kuwait's Families</span>
+            </h2>
+          </div>
+
+          {/* Testimonial Active Slider Case */}
+          <div className="relative bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-6 sm:p-10 rounded-2xl shadow-md text-left">
+            
+            {/* Stars Ratings */}
+            <div className="flex gap-1 mb-5">
+              {[...Array(TESTIMONIALS[testimonialIndex].rating)].map((_, idx) => (
+                <Star key={idx} size={15} className="fill-luxury-gold text-luxury-gold" />
+              ))}
+            </div>
+
+            <p className="text-slate-700 dark:text-slate-200 text-sm sm:text-base leading-relaxed italic mb-8">
+              "{TESTIMONIALS[testimonialIndex].text}"
+            </p>
+
+            <div className="flex items-center justify-between gap-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+              
+              <div className="flex items-center gap-3">
+                <img 
+                  src={TESTIMONIALS[testimonialIndex].image} 
+                  alt={TESTIMONIALS[testimonialIndex].name} 
+                  className="w-11 h-11 rounded-full object-cover border border-slate-200 dark:border-slate-800 shrink-0"
+                />
+                <div>
+                  <h4 className="font-display font-bold text-sm text-slate-800 dark:text-white">
+                    {TESTIMONIALS[testimonialIndex].name}
+                  </h4>
+                  <span className="text-[10px] uppercase font-bold text-primary-teal dark:text-teal-400">
+                    Received: {TESTIMONIALS[testimonialIndex].serviceReceived}
+                  </span>
+                </div>
+              </div>
+
+              {/* Slider Toggle Buttons */}
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button 
+                  onClick={prevTestimonial}
+                  className="w-8 h-8 rounded-lg bg-white hover:bg-slate-100 dark:bg-slate-950 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 transition-all text-xs"
+                >
+                  ←
+                </button>
+                <button 
+                  onClick={nextTestimonial}
+                  className="w-8 h-8 rounded-lg bg-white hover:bg-slate-100 dark:bg-slate-950 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 transition-all text-xs"
+                >
+                  →
+                </button>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      {/* CLINICAL FAQ ACCORDIONS */}
+      <section id="faq" className="py-20 md:py-24 bg-slate-50 dark:bg-[#071111]/40 border-t border-slate-100 dark:border-slate-800/80 transition-colors duration-300 relative">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6">
+          
+          <div className="text-center mb-12">
+            <span className="text-xs font-bold tracking-[0.3em] text-luxury-gold uppercase block">Frequently Asked Questions</span>
+            <div className="accent-line mx-auto mt-2.5 mb-4"></div>
+            <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-slate-800 dark:text-white tracking-tight">
+              Answering Your <span className="text-primary-teal dark:text-teal-400 font-serif italic font-normal">Dental Queries</span>
+            </h2>
+          </div>
+
+          <div className="space-y-3 text-left">
+            {FAQS.map((faq, index) => {
+              const isOpen = activeFaq === index;
               return (
                 <div 
-                  key={idx} 
-                  className="glass rounded-none overflow-hidden transition-all duration-300"
-                  id={`faq-${idx}`}
+                  key={index} 
+                  className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden"
                 >
-                  <button
-                    onClick={() => setActiveFaq(isActive ? null : idx)}
-                    className="w-full px-5 py-4 text-left flex justify-between items-center text-white focus:outline-none focus:text-[#D9D9D9]"
-                    aria-expanded={isActive}
-                    aria-controls={`faq-answer-${idx}`}
+                  <button 
+                    onClick={() => setActiveFaq(isOpen ? null : index)}
+                    className="w-full px-5 py-4 flex justify-between items-center text-left focus:outline-none"
                   >
-                    <span className="font-display font-black text-xs uppercase tracking-[0.1em] sm:text-sm leading-tight">
+                    <span className="font-display font-bold text-slate-800 dark:text-white text-sm sm:text-base pr-4">
                       {faq.question}
                     </span>
-                    <ChevronDown 
-                      size={18} 
-                      className={`text-neutral-400 transform transition-transform duration-300 shrink-0 ${isActive ? 'rotate-180 text-white' : ''}`} 
-                    />
+                    <span className={`text-primary-teal dark:text-teal-400 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}>
+                      <ChevronDown size={18} />
+                    </span>
                   </button>
-                  
-                  <div 
-                    id={`faq-answer-${idx}`}
-                    className={`transition-all duration-300 ease-in-out ${
-                      isActive ? 'max-h-[300px] border-t border-white/5 py-4 px-5 opacity-100' : 'max-h-0 pointer-events-none opacity-0'
-                    }`}
-                  >
-                    <p className="text-neutral-400 text-xs sm:text-sm leading-relaxed font-light">
+
+                  <div className={`transition-all duration-300 ${isOpen ? 'max-h-72 opacity-100 border-t border-slate-100 dark:border-slate-800/60' : 'max-h-0 opacity-0'} overflow-hidden`}>
+                    <p className="p-5 text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
                       {faq.answer}
                     </p>
                   </div>
@@ -670,340 +955,358 @@ export default function App() {
         </div>
       </section>
 
-
-      {/* CONVERSION & RESPONSE INNER CENTER */}
-      <section id="appointment" className="py-20 md:py-28 bg-[#0F0F0F] border-t border-white/5 relative">
-        <div id="conversion-hub" className="max-w-6xl mx-auto px-4 sm:px-6">
+      {/* CONTACT INFORMATION & CONVERSION HUB */}
+      <section id="contact" className="py-20 md:py-24 bg-white dark:bg-slate-950 transition-colors duration-300 relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
           
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div className="text-center mb-16">
+            <span className="text-xs font-bold tracking-[0.3em] text-luxury-gold uppercase block">Get in touch</span>
+            <div className="accent-line mx-auto mt-2.5 mb-4"></div>
+            <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-slate-800 dark:text-white tracking-tight">
+              Connect with Our <span className="text-primary-teal dark:text-teal-400 font-serif italic font-normal">Kuwait Clinic</span>
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
             
-            {/* Informative Grid Column */}
-            <div className="lg:col-span-4 space-y-6 text-left">
-              <span className="text-xs font-mono font-bold tracking-[0.3em] text-[#D9D9D9] uppercase block">Response Center</span>
+            {/* Contact Coordinates & Google Map (Left Column) */}
+            <div className="lg:col-span-6 flex flex-col justify-between space-y-6 text-left">
               
-              <div className="accent-line mb-3"></div>
-
-              <h3 className="font-display font-black text-2xl text-white tracking-tight uppercase leading-tight">
-                Submit Vehicle <br />
-                <span className="text-stroke">Service Request</span>
-              </h3>
-              <p className="text-neutral-400 text-sm leading-relaxed font-light">
-                Let Platinum Automotive resolve your vehicle requirements prompt and easy. Choose from our unified inquiry pathways:
-              </p>
-
-              {/* Inquiry Action Pill Switchers */}
-              <div className="flex flex-col gap-2 pt-2">
-                <button 
-                  onClick={() => setActiveFormTab('appointment')}
-                  className={`w-full py-3.5 px-4 rounded-none text-xs uppercase tracking-[0.15em] font-black border text-left flex justify-between items-center transition-all cursor-pointer ${
-                    activeFormTab === 'appointment'
-                      ? 'bg-white text-black border-white'
-                      : 'bg-white/5 text-neutral-400 border-white/10 hover:border-white/30 hover:text-white'
-                  }`}
-                >
-                  <span>1. Schedule Appointment</span>
-                  <span className="text-[10px] font-mono">Active</span>
-                </button>
-                <button 
-                  onClick={() => setActiveFormTab('quote')}
-                  className={`w-full py-3.5 px-4 rounded-none text-xs uppercase tracking-[0.15em] font-black border text-left flex justify-between items-center transition-all cursor-pointer ${
-                    activeFormTab === 'quote'
-                      ? 'bg-white text-black border-white'
-                      : 'bg-white/5 text-neutral-400 border-white/10 hover:border-white/30 hover:text-white'
-                  }`}
-                >
-                  <span>2. Get Custom Quote</span>
-                  <span className="text-[10px] font-mono">Estimating</span>
-                </button>
-                <button 
-                  onClick={() => setActiveFormTab('message')}
-                  className={`w-full py-3.5 px-4 rounded-none text-xs uppercase tracking-[0.15em] font-black border text-left flex justify-between items-center transition-all cursor-pointer ${
-                    activeFormTab === 'message'
-                      ? 'bg-white text-black border-white'
-                      : 'bg-white/5 text-neutral-400 border-white/10 hover:border-white/30 hover:text-white'
-                  }`}
-                >
-                  <span>3. Send Quick Question</span>
-                  <span className="text-[10px] font-mono">Inbox</span>
-                </button>
-              </div>
-
-              {/* Verified Contact Details Cards */}
-              <div className="pt-6 border-t border-white/10 space-y-4">
-                <div className="flex gap-3">
-                  <div className="w-6 h-6 rounded-none bg-white/5 flex items-center justify-center border border-white/10 text-white mt-0.5">
-                    <Phone size={12} />
-                  </div>
-                  <div>
-                    <span className="block text-[9px] uppercase font-black text-neutral-500 tracking-[0.15em]">Call Directly</span>
-                    <a href="tel:+19053548999" className="text-white hover:underline text-sm font-bold font-mono">+1 (905) 354-8999</a>
-                  </div>
+              <div className="space-y-6">
+                <div>
+                  <h3 className="font-display font-bold text-2xl text-slate-800 dark:text-white">Dr. Fiza Clinic</h3>
+                  <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
+                    Situated in the heart of Kuwait, providing world-class dentistry.
+                  </p>
                 </div>
-                <div className="flex gap-3">
-                  <div className="w-6 h-6 rounded-none bg-white/5 flex items-center justify-center border border-white/10 text-white mt-0.5">
-                    <Mail size={12} />
+
+                <div className="space-y-4">
+                  
+                  <div className="flex gap-3.5 items-start">
+                    <div className="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-950/40 flex items-center justify-center text-primary-teal dark:text-teal-400 shrink-0">
+                      <MapPin size={16} />
+                    </div>
+                    <div>
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Clinic Location</span>
+                      <span className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-white">
+                        MedC, Shaab Al Bahari, Kuwait
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <span className="block text-[9px] uppercase font-black text-neutral-500 tracking-[0.15em]">Mail Us</span>
-                    <a href="mailto:platinumautomotiverepair@outlook.com" className="text-white hover:underline text-xs font-bold font-mono block break-all">platinumautomotiverepair@outlook.com</a>
+
+                  <div className="flex gap-3.5 items-start">
+                    <div className="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-950/40 flex items-center justify-center text-primary-teal dark:text-teal-400 shrink-0">
+                      <Phone size={16} />
+                    </div>
+                    <div>
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Call Phone Support</span>
+                      <a href="tel:+96566391083" className="text-xs sm:text-sm font-bold text-slate-800 dark:text-white hover:text-primary-teal hover:underline">
+                        +965 6639 1083
+                      </a>
+                    </div>
                   </div>
+
+                  <div className="flex gap-3.5 items-start">
+                    <div className="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-950/40 flex items-center justify-center text-primary-teal dark:text-teal-400 shrink-0">
+                      <MessageCircle size={16} className="text-emerald-500" />
+                    </div>
+                    <div>
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">WhatsApp Triage</span>
+                      <a href="https://wa.me/96566391083" target="_blank" rel="noopener noreferrer" className="text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400 hover:underline">
+                        +965 6639 1083 (Message Now)
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-3.5 items-start">
+                    <div className="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-950/40 flex items-center justify-center text-primary-teal dark:text-teal-400 shrink-0">
+                      <Instagram size={16} />
+                    </div>
+                    <div>
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Instagram Handle</span>
+                      <a href="https://www.instagram.com/drfiza.orthodontist/" target="_blank" rel="noopener noreferrer" className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-white hover:text-primary-teal hover:underline">
+                        @drfiza.orthodontist
+                      </a>
+                    </div>
+                  </div>
+
                 </div>
-                <div className="flex gap-3">
-                  <div className="w-6 h-6 rounded-none bg-white/5 flex items-center justify-center border border-white/10 text-white mt-0.5">
-                    <MapPin size={12} />
-                  </div>
-                  <div>
-                    <span className="block text-[9px] uppercase font-black text-neutral-500 tracking-[0.15em]">Visit Facility</span>
-                    <span className="text-[#D9D9D9] text-xs font-medium">7361 Pin Oak Dr Unit 1, Niagara Falls, ON</span>
+
+                {/* Business Hours List */}
+                <div className="bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-5 rounded-2xl">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-3">Clinical Operating Hours</span>
+                  <div className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+                    <div className="flex justify-between"><span>Saturday - Wednesday</span><span className="font-semibold">9:00 AM - 9:00 PM</span></div>
+                    <div className="flex justify-between"><span>Thursday</span><span className="font-semibold">9:00 AM - 5:00 PM</span></div>
+                    <div className="flex justify-between text-red-500"><span>Friday (Emergency Only)</span><span className="font-bold">Prioritizing WhatsApp</span></div>
                   </div>
                 </div>
               </div>
+
+              {/* Google Maps Responsive Frame */}
+              <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 h-64 shadow-md mt-4 relative bg-slate-100">
+                <iframe 
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m13!1m4!1m3!1d11128.790578508212!2d48.0264!3d29.3512!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3fcf9ca88f25ea8d%3A0xe21f088fb9863456!2sAl%20Shaab%20Al%20Bahri%2C%20Kuwait!5e0!3m2!1sen!2skw!4v1700000000000!5m2!1sen!2skw" 
+                  width="100%" 
+                  height="100%" 
+                  style={{ border: 0 }} 
+                  allowFullScreen={true} 
+                  loading="lazy"
+                  title="Dr. Fiza Dental Clinic MedC Shaab Kuwait"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+
             </div>
 
-            {/* Form Element Column */}
-            <div className="lg:col-span-8">
+            {/* Conversion Hub (Right Column) */}
+            <div id="conversion-hub" className="lg:col-span-6 flex flex-col">
+              
+              {/* Form Category selection Tabs */}
+              <div className="grid grid-cols-3 gap-2 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-1.5 rounded-2xl mb-4 shadow-sm">
+                <button
+                  onClick={() => setActiveFormTab('appointment')}
+                  className={`py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all ${
+                    activeFormTab === 'appointment'
+                      ? 'bg-primary-teal text-white shadow-sm font-extrabold'
+                      : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  Book Slot
+                </button>
+                <button
+                  onClick={() => setActiveFormTab('assessment')}
+                  className={`py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all ${
+                    activeFormTab === 'assessment'
+                      ? 'bg-primary-teal text-white shadow-sm font-extrabold'
+                      : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  Smile Scan
+                </button>
+                <button
+                  onClick={() => setActiveFormTab('message')}
+                  className={`py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all ${
+                    activeFormTab === 'message'
+                      ? 'bg-primary-teal text-white shadow-sm font-extrabold'
+                      : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  Message
+                </button>
+              </div>
+
+              {/* Toggle Forms based on active selection */}
               {activeFormTab === 'appointment' && (
                 <AppointmentForm 
                   defaultService={selectedServiceForBooking}
                   onSuccess={(data) => {
-                    console.log("Appointment stored!", data);
+                    console.log('Appt success:', data);
                   }} 
                 />
               )}
-              {activeFormTab === 'quote' && (
-                <QuoteForm 
+
+              {activeFormTab === 'assessment' && (
+                <SmileForm 
                   onSuccess={(data) => {
-                    console.log("Quote inquiry stored!", data);
+                    console.log('Smile success:', data);
                   }} 
                 />
               )}
+
               {activeFormTab === 'message' && (
                 <ContactForm 
                   onSuccess={() => {
-                    console.log("Message submitted successfully!");
+                    console.log('Message success');
                   }} 
                 />
               )}
+
             </div>
 
           </div>
+
         </div>
       </section>
 
-
-      {/* LOCATION, MAP, & SHOP HOURS */}
-      <section className="py-20 bg-[#0F0F0F] border-t border-white/5 relative">
+      {/* INSTAGRAM GRID FEED */}
+      <section className="py-12 bg-slate-50 dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800/80 text-center transition-all">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
-            
-            {/* Shop Hours */}
-            <div className="lg:col-span-5 glass rounded-none p-6 flex flex-col justify-between">
-              <div className="space-y-4">
-                <span className="text-xs font-mono font-bold tracking-[0.3em] text-[#D9D9D9] uppercase block">Operations</span>
-                
-                <div className="accent-line mb-3"></div>
-
-                <h3 className="font-display font-black text-2xl text-white uppercase tracking-wider">Facility Hours</h3>
-                <p className="text-neutral-400 text-xs leading-relaxed font-light">
-                  Our Unit 1 service bays are open Monday to Friday, staffed by our certified service engineers. Early key drop-off envelopes can be secured in our safety mail slots if dropping off prior to 8:00 AM.
-                </p>
-
-                {/* Hours Table */}
-                <div className="space-y-2 pt-4">
-                  <div className="flex justify-between items-center text-xs py-2 border-b border-white/5">
-                    <span className="text-[#D9D9D9] font-bold uppercase tracking-wider">Monday</span>
-                    <span className="text-white font-mono font-bold">8:00 AM - 5:00 PM</span>
-                  </div>
-                  <div className="flex justify-between items-center text-xs py-2 border-b border-white/5">
-                    <span className="text-[#D9D9D9] font-bold uppercase tracking-wider">Tuesday</span>
-                    <span className="text-white font-mono font-bold">8:00 AM - 5:00 PM</span>
-                  </div>
-                  <div className="flex justify-between items-center text-xs py-2 border-b border-white/5">
-                    <span className="text-[#D9D9D9] font-bold uppercase tracking-wider">Wednesday</span>
-                    <span className="text-white font-mono font-bold">8:00 AM - 5:00 PM</span>
-                  </div>
-                  <div className="flex justify-between items-center text-xs py-2 border-b border-white/5">
-                    <span className="text-[#D9D9D9] font-bold uppercase tracking-wider">Thursday</span>
-                    <span className="text-white font-mono font-bold">8:00 AM - 5:00 PM</span>
-                  </div>
-                  <div className="flex justify-between items-center text-xs py-2 border-b border-white/5">
-                    <span className="text-[#D9D9D9] font-bold uppercase tracking-wider">Friday</span>
-                    <span className="text-white font-mono font-bold">8:00 AM - 5:00 PM</span>
-                  </div>
-                  <div className="flex justify-between items-center text-xs py-1.5 text-neutral-500">
-                    <span className="font-bold uppercase tracking-wider">Saturday & Sunday</span>
-                    <span className="uppercase text-[10px] font-black tracking-widest text-[#D9D9D9] underline decoration-white/20">Closed</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Dynamic Facebook Direct Link */}
-              <div className="pt-6 border-t border-white/10 mt-6 md:mt-2">
-                <a 
-                  href="https://www.facebook.com/profile.php?id=100088574655708" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2.5 h-12 bg-transparent border border-white text-white hover:bg-white hover:text-black hover:border-white text-xs font-black uppercase tracking-[0.2em] transition-all duration-300"
-                >
-                  <Facebook size={15} />
-                  Follow Us On Facebook
-                </a>
-              </div>
+          <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4 text-left">
+            <div>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-luxury-gold">@drfiza.orthodontist</span>
+              <h3 className="font-display font-bold text-xl text-slate-800 dark:text-white">Instagram Integration</h3>
             </div>
+            <a 
+              href="https://www.instagram.com/drfiza.orthodontist/" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="px-4 py-2 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-primary-teal hover:border-primary-teal flex items-center gap-1.5 shadow-sm"
+            >
+              <Instagram size={14} className="text-luxury-gold" />
+              Follow Instagram
+            </a>
+          </div>
 
-            {/* Embedded map block */}
-            <div className="lg:col-span-7 glass rounded-none overflow-hidden min-h-[350px] p-2 flex flex-col justify-between">
-              {/* Maps Title overlay details */}
-              <div className="p-3 bg-[#0F0F0F] flex justify-between items-center text-[10px] font-mono uppercase tracking-wider border-b border-white/5 text-neutral-400">
-                <span className="font-black text-[#D9D9D9]">Shop location Map: Unit 1</span>
-                <span>Niagara Falls, ON</span>
-              </div>
-              
-              {/* Maps Iframe */}
-              <div className="relative w-full h-[320px] sm:h-full bg-[#0F0F0F] flex-grow">
-                <iframe 
-                  title="Platinum Automotive Repair Address Location Map"
-                  src="https://maps.google.com/maps?q=7361%20Pin%20Oak%20Dr%20Unit%201,%20Niagara%20Falls,%20ON%20L2H%201X5&t=&z=14&ie=UTF8&iwloc=&output=embed" 
-                  className="w-full h-full border-0 brightness-[0.7] contrast-125"
-                  allowFullScreen={false} 
-                  loading="lazy" 
-                  referrerPolicy="no-referrer"
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+            {[
+              { img: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?q=80&w=200", title: "Orthodontics" },
+              { img: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?q=80&w=200", title: "MedC Studio" },
+              { img: "https://images.unsplash.com/photo-1606811971618-4486d14f3f99?q=80&w=200", title: "Modern Tech" },
+              { img: "https://images.unsplash.com/photo-1516205651411-aef33a44f7c2?q=80&w=200", title: "Confidence" },
+              { img: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=200", title: "Perfect Alignment" },
+              { img: "https://images.unsplash.com/photo-1594824813573-246434de83fb?q=80&w=200", title: "Dr. Fiza" }
+            ].map((feed, idx) => (
+              <a 
+                key={idx} 
+                href="https://www.instagram.com/drfiza.orthodontist/" 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                className="relative rounded-xl overflow-hidden group aspect-square bg-slate-200 border border-slate-200 dark:border-slate-800"
+              >
+                <img 
+                  src={feed.img} 
+                  alt={feed.title} 
+                  className="w-full h-full object-cover group-hover:scale-105 transition-all duration-300"
                 />
-              </div>
-
-              {/* Map footer directions link */}
-              <div className="p-3 bg-[#0F0F0F] border-t border-white/5 text-center">
-                <a 
-                  href="https://www.google.com/maps/dir/?api=1&destination=7361+Pin+Oak+Dr+Unit+1,+Niagara+Falls,+ON+L2H+1X5" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="text-xs text-neutral-400 hover:text-white transition-colors flex items-center justify-center gap-1.5 font-mono uppercase tracking-wider text-[10px]"
-                >
-                  <Compass size={13} />
-                  Open in Google Maps for Navigation
-                </a>
-              </div>
-            </div>
-
+                <div className="absolute inset-0 bg-slate-950/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all">
+                  <Instagram size={20} className="text-white" />
+                </div>
+              </a>
+            ))}
           </div>
         </div>
       </section>
-
 
       {/* FOOTER */}
-      <footer className="bg-[#0A0A0A] border-t border-white/5 text-xs text-neutral-400 pt-16 pb-24 relative z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 mb-16">
-            
-            {/* Column 1 Logo details */}
-            <div className="lg:col-span-4 space-y-6">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-none bg-white/5 border border-white/10 flex items-center justify-center">
-                  <span className="text-white font-display font-black text-sm tracking-tighter uppercase font-mono">PT</span>
-                </div>
-                <div>
-                  <h4 className="font-display font-black text-sm tracking-widest text-white uppercase">PLATINUM</h4>
-                  <span className="text-[9px] tracking-[0.2em] text-[#D9D9D9] uppercase block font-semibold">Automotive Repair</span>
-                </div>
+      <footer className="bg-[#051C1A] text-slate-300 py-16 transition-all border-t border-teal-950">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 text-left">
+          
+          {/* Logo Brand summary Column */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <div className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-primary-teal border border-teal-700 overflow-hidden">
+                <span className="text-white font-display font-bold text-base">DF</span>
               </div>
-              <p className="text-neutral-500 leading-relaxed font-light text-xs max-w-sm">
-                Niagara Falls' trusted automotive specialists for diagnostics, mechanical repairs, brake pads, steering, and preventive service. Experience top-tier Canadian automotive craftsmanship.
-              </p>
-              <div className="flex items-center gap-4">
-                <a 
-                  href="https://www.facebook.com/profile.php?id=100088574655708" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-none bg-white/5 border border-white/10 flex items-center justify-center text-[#D9D9D9] hover:text-white hover:border-white transition-colors"
-                  aria-label="Find Platinum Automotive Repair on Facebook"
-                >
-                  <Facebook size={14} />
-                </a>
-                <a 
-                  href="mailto:platinumautomotiverepair@outlook.com"
-                  className="w-9 h-9 rounded-none bg-white/5 border border-white/10 flex items-center justify-center text-[#D9D9D9] hover:text-white hover:border-white transition-colors"
-                  aria-label="Send direct email to Platinum Automotive Repair staff"
-                >
-                  <Mail size={14} />
-                </a>
-              </div>
+              <h4 className="font-display font-bold text-lg text-white">Dr. Fiza Clinic</h4>
             </div>
-
-            {/* Column 2 Navigation Links */}
-            <div className="lg:col-span-2 space-y-4">
-              <h5 className="font-display font-black text-xs uppercase tracking-widest text-white">Quick Navigation</h5>
-              <ul className="space-y-2.5 text-neutral-500">
-                <li><button onClick={() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-white transition-colors cursor-pointer text-left font-mono text-[10px] uppercase tracking-wider">About Us</button></li>
-                <li><button onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-white transition-colors cursor-pointer text-left font-mono text-[10px] uppercase tracking-wider">Auto Services</button></li>
-                <li><button onClick={() => document.getElementById('why-choose-us')?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-white transition-colors cursor-pointer text-left font-mono text-[10px] uppercase tracking-wider">Why Choose Us</button></li>
-                <li><button onClick={() => document.getElementById('testimonials')?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-white transition-colors cursor-pointer text-left font-mono text-[10px] uppercase tracking-wider">Testimonials</button></li>
-                <li><button onClick={() => document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-white transition-colors cursor-pointer text-left font-mono text-[10px] uppercase tracking-wider">FAQ Accordion</button></li>
-                <li><button onClick={() => document.getElementById('appointment')?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-white transition-colors cursor-pointer text-left font-mono text-[10px] uppercase tracking-wider">Book Slot</button></li>
-              </ul>
+            <p className="text-xs text-slate-400 leading-relaxed max-w-xs">
+              Luxury orthodontics and premium aesthetic dental care at MedC Shaab Al Bahari, Kuwait. Setting the benchmark for beautiful smile transformations.
+            </p>
+            <div className="flex items-center gap-3 pt-2 text-slate-400">
+              <a href="https://www.instagram.com/drfiza.orthodontist/" target="_blank" rel="noopener noreferrer" className="hover:text-luxury-gold transition-colors"><Instagram size={17} /></a>
+              <a href="https://www.threads.com/@drfiza.orthodontist" target="_blank" rel="noopener noreferrer" className="hover:text-luxury-gold transition-colors" title="Threads"><Smile size={17} /></a>
+              <a href="https://wa.me/96566391083" target="_blank" rel="noopener noreferrer" className="hover:text-luxury-gold transition-colors"><MessageCircle size={17} /></a>
             </div>
-
-            {/* Column 3 Service Highlights */}
-            <div className="lg:col-span-3 space-y-4">
-              <h5 className="font-display font-black text-xs uppercase tracking-widest text-white">Core Capabilities</h5>
-              <ul className="space-y-2 text-neutral-500">
-                <li><button onClick={() => handleBookingRedirect('Brake Inspection & Repair')} className="hover:text-white transition-colors cursor-pointer text-left font-mono text-[10px] uppercase tracking-wider">Brake Inspection</button></li>
-                <li><button onClick={() => handleBookingRedirect('Engine Diagnostics')} className="hover:text-white transition-colors cursor-pointer text-left font-mono text-[10px] uppercase tracking-wider">Computer Diagnostics</button></li>
-                <li><button onClick={() => handleBookingRedirect('Synthetic Oil Changes')} className="hover:text-white transition-colors cursor-pointer text-left font-mono text-[10px] uppercase tracking-wider">Synthetic Oil Change</button></li>
-                <li><button onClick={() => handleBookingRedirect('Wheel Alignment')} className="hover:text-white transition-colors cursor-pointer text-left font-mono text-[10px] uppercase tracking-wider">Laser Alignment</button></li>
-                <li><button onClick={() => handleBookingRedirect('Suspension Repair')} className="hover:text-white transition-colors cursor-pointer text-left font-mono text-[10px] uppercase tracking-wider">Suspension repairs</button></li>
-                <li><button onClick={() => handleBookingRedirect('Air Conditioning (A/C) Service')} className="hover:text-white transition-colors cursor-pointer text-left font-mono text-[10px] uppercase tracking-wider">HVAC & Climate Fix</button></li>
-              </ul>
-            </div>
-
-            {/* Column 4 Service Areas list */}
-            <div className="lg:col-span-3 space-y-4 text-left">
-              <h5 className="font-display font-black text-xs uppercase tracking-widest text-white">Niagara Region Coverage</h5>
-              <p className="text-neutral-500 leading-relaxed font-light text-xs mb-3">
-                Guaranteeing priority scheduling diagnostics for residential and commercial drivers within the general Ontario Niagara Peninsula:
-              </p>
-              <div className="flex flex-wrap gap-1.5 text-[10px]">
-                {['Niagara Falls', 'St. Catharines', 'Welland', 'Thorold', 'Fort Erie', 'Niagara-on-the-Lake'].map((area, idx) => (
-                  <span key={idx} className="bg-white/5 border border-white/10 rounded-none px-2 py-0.5 text-neutral-400 font-mono text-[9px]">
-                    {area}
-                  </span>
-                ))}
-              </div>
-            </div>
-
           </div>
 
-          {/* Business particulars row */}
-          <div className="pt-8 border-t border-white/5 text-center space-y-1.5 md:space-y-0 md:flex md:justify-between md:items-center text-neutral-600 text-[10px] font-mono uppercase">
-            <div>
-              &copy; {new Date().getFullYear()} Platinum Automotive Repair. All Rights Certified.
+          {/* Core Categories Links Column */}
+          <div className="space-y-4">
+            <h5 className="text-xs uppercase font-bold tracking-widest text-luxury-gold">Specialty Services</h5>
+            <div className="flex flex-col gap-2.5 text-xs">
+              <button onClick={() => { setSelectedCategory('Orthodontics'); document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' }); }} className="text-left hover:text-white transition-colors">Orthodontics & Braces</button>
+              <button onClick={() => { setSelectedCategory('Cosmetic Dentistry'); document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' }); }} className="text-left hover:text-white transition-colors">Veneers & Whitening</button>
+              <button onClick={() => { setSelectedCategory('Comprehensive Care'); document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' }); }} className="text-left hover:text-white transition-colors">Children & Family Dentistry</button>
+              <button onClick={() => { setSelectedCategory('Emergency & Specialized'); document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' }); }} className="text-left hover:text-white transition-colors">Emergency Triage</button>
             </div>
-            <div>
-              7361 Pin Oak Dr Unit 1, Niagara Falls | Phone: +1 (905) 354-8999
+          </div>
+
+          {/* Quick Anchor Links Column */}
+          <div className="space-y-4">
+            <h5 className="text-xs uppercase font-bold tracking-widest text-luxury-gold">Quick Navigation</h5>
+            <div className="flex flex-col gap-2.5 text-xs">
+              <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="text-left hover:text-white transition-colors">Home Landing</button>
+              <button onClick={() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })} className="text-left hover:text-white transition-colors">Meet Dr. Fiza</button>
+              <button onClick={() => document.getElementById('gallery')?.scrollIntoView({ behavior: 'smooth' })} className="text-left hover:text-white transition-colors">Smile Transformations</button>
+              <button onClick={() => document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth' })} className="text-left hover:text-white transition-colors">Clinic FAQs</button>
+              <button onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })} className="text-left hover:text-white transition-colors">Contact Hub</button>
             </div>
-            <div>
-              SEO Optimized Ontario Diagnostics.
+          </div>
+
+          {/* Local Coordinates Column */}
+          <div className="space-y-4">
+            <h5 className="text-xs uppercase font-bold tracking-widest text-luxury-gold">Clinic Location</h5>
+            <div className="space-y-3 text-xs text-slate-400">
+              <p className="flex items-start gap-2">
+                <MapPin size={14} className="text-luxury-gold shrink-0 mt-0.5" />
+                <span>MedC, Shaab Al Bahari, Kuwait</span>
+              </p>
+              <p className="flex items-center gap-2">
+                <Phone size={14} className="text-luxury-gold shrink-0" />
+                <a href="tel:+96566391083" className="hover:text-white">+965 6639 1083</a>
+              </p>
+              <p className="flex items-center gap-2">
+                <Mail size={14} className="text-luxury-gold shrink-0" />
+                <span className="truncate">drfiza.orthodontist@outlook.com</span>
+              </p>
             </div>
+          </div>
+
+        </div>
+
+        {/* Legal copyrights segment */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 mt-10 border-t border-teal-950/80 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+          <div>
+            <span>© {new Date().getFullYear()} Dr. Fiza. All Rights Reserved. Designed for Kuwait.</span>
+          </div>
+          <div className="flex items-center gap-4">
+            <a href="#privacy" className="hover:text-slate-300">Privacy Policy</a>
+            <span>•</span>
+            <a href="#terms" className="hover:text-slate-300">Terms of Service</a>
           </div>
         </div>
       </footer>
 
-      {/* MOBILE STICKY CONVERSION PHONE BAR */}
-      <div className="sm:hidden fixed bottom-0 inset-x-0 bg-black/95 backdrop-blur-md border-t border-white/10 py-3.5 px-4 z-40 flex gap-3 shadow-[0_-10px_25px_rgba(0,0,0,0.5)]">
+      {/* PERSISTENT FLOATING ACTIONS BAR (Bottom Right) */}
+      <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-2.5 items-end">
+        
+        {/* Floating WhatsApp Action */}
         <a 
-          href="tel:+19053548999" 
-          className="flex-1 flex justify-center items-center gap-1.5 bg-transparent text-white font-black text-xs uppercase tracking-[0.14em] h-11 border border-white rounded-none"
+          href="https://wa.me/96566391083" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="w-13 h-13 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center shadow-2xl transition-all duration-300 group relative focus:outline-none"
+          title="WhatsApp Dr. Fiza"
         >
-          <Phone size={14} />
-          Call Now
+          <MessageCircle size={24} className="fill-white/10 group-hover:scale-110 transition-transform" />
+          <span className="absolute right-15 bg-slate-900/90 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-lg shadow-md whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all">
+            WhatsApp Triage
+          </span>
         </a>
-        <button 
-          onClick={() => {
-            setActiveFormTab('appointment');
-            document.getElementById('appointment')?.scrollIntoView({ behavior: 'smooth' });
-          }}
-          className="flex-1 flex justify-center items-center bg-white text-black font-black text-xs uppercase tracking-[0.14em] h-11 rounded-none cursor-pointer"
+
+        {/* Floating Call Action */}
+        <a 
+          href="tel:+96566391083" 
+          className="w-13 h-13 rounded-full bg-primary-teal hover:bg-teal-700 text-white flex items-center justify-center shadow-2xl transition-all duration-300 group relative focus:outline-none"
+          title="Call Dr. Fiza Clinic"
         >
-          Book Appointment
+          <Phone size={21} className="group-hover:scale-110 transition-transform" />
+          <span className="absolute right-15 bg-slate-900/90 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-lg shadow-md whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all">
+            Call Hub
+          </span>
+        </a>
+
+        {/* Back to Top Toggle Action */}
+        {showBackToTop && (
+          <button 
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="w-9 h-9 rounded-xl bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 flex items-center justify-center shadow-md hover:bg-slate-50 dark:hover:bg-slate-800 transition-all text-sm font-bold"
+            title="Scroll To Top"
+          >
+            ▲
+          </button>
+        )}
+
+      </div>
+
+      {/* PERSISTENT FLOATING STICKY BOOKING BUTTON (Bottom Left - mobile friendly) */}
+      <div className="fixed bottom-6 left-6 z-40 hidden sm:block">
+        <button 
+          onClick={() => document.getElementById('conversion-hub')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+          className="bg-luxury-gold hover:bg-amber-600 text-white font-bold px-5 py-3 rounded-xl text-xs uppercase tracking-widest shadow-2xl transition-all flex items-center gap-2"
+        >
+          <Calendar size={14} />
+          Book Slot Online
         </button>
       </div>
 

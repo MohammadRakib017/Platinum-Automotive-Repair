@@ -1,7 +1,12 @@
 import { useState, useEffect } from 'react';
-import { Phone, Mail, MapPin, Menu, X, Facebook, Clock, ShieldCheck } from 'lucide-react';
+import { Phone, Mail, MapPin, Menu, X, Clock, Sun, Moon, MessageCircle } from 'lucide-react';
 
-export default function Header() {
+interface HeaderProps {
+  isDarkMode: boolean;
+  toggleDarkMode: () => void;
+}
+
+export default function Header({ isDarkMode, toggleDarkMode }: HeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -17,7 +22,7 @@ export default function Header() {
     setIsOpen(false);
     const element = document.getElementById(id);
     if (element) {
-      const headerOffset = 80;
+      const headerOffset = 100;
       const elementPosition = element.getBoundingClientRect().top;
       const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
       window.scrollTo({
@@ -29,190 +34,227 @@ export default function Header() {
 
   return (
     <>
-      {/* Top bar with core details */}
-      <div className="bg-[#0D0D0D] border-b border-neutral-800 text-xs text-neutral-400 py-2 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+      {/* Top Bar with Clinic Logistics */}
+      <div className="bg-[#094A45] text-slate-100 text-xs py-2 px-4 sm:px-6 transition-colors duration-300">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-2">
           <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
-            <a href="tel:+19053548999" className="flex items-center gap-1.5 hover:text-[#FFFFFF] transition-colors">
-              <Phone size={14} className="text-[#D9D9D9]" />
-              <span>+1 (905) 354-8999</span>
+            <a href="tel:+96566391083" className="flex items-center gap-1.5 hover:text-luxury-gold transition-colors">
+              <Phone size={13} className="text-luxury-gold shrink-0" />
+              <span>+965 6639 1083</span>
             </a>
-            <a href="mailto:platinumautomotiverepair@outlook.com" className="flex items-center gap-1.5 hover:text-[#FFFFFF] transition-colors">
-              <Mail size={14} className="text-[#D9D9D9]" />
-              <span>platinumautomotiverepair@outlook.com</span>
+            <a href="https://wa.me/96566391083" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-luxury-gold transition-colors">
+              <MessageCircle size={13} className="text-emerald-400 shrink-0" />
+              <span>WhatsApp Inquiries</span>
             </a>
+            <span className="flex items-center gap-1.5 text-slate-200">
+              <MapPin size={13} className="text-luxury-gold shrink-0" />
+              <span>MedC, Shaab Al Bahari, Kuwait</span>
+            </span>
           </div>
           <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1">
-              <Clock size={13} className="text-[#D9D9D9]" />
-              <span>Mon - Fri: 8:00 AM - 5:00 PM</span>
+            <span className="flex items-center gap-1.5 text-slate-200">
+              <Clock size={13} className="text-luxury-gold shrink-0" />
+              <span>Sat - Thu: 9:00 AM - 9:00 PM</span>
             </span>
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-950 text-emerald-400 border border-emerald-800">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1 animate-pulse"></span>
-              Open Now
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-950 text-emerald-400 border border-emerald-800">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
+              Clinic Open
             </span>
           </div>
         </div>
       </div>
 
-      {/* Main sticky header */}
+      {/* Main Header */}
       <header className={`sticky top-0 z-50 transition-all duration-300 ${
         isScrolled 
-          ? 'bg-[#111111]/95 backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,0.8)] border-b border-neutral-800 py-3' 
-          : 'bg-[#111111] py-4'
+          ? 'bg-white/90 dark:bg-slate-950/90 backdrop-blur-md shadow-md border-b border-slate-100 dark:border-slate-800 py-3' 
+          : 'bg-white dark:bg-slate-950 border-b border-slate-50 dark:border-slate-900 py-4.5'
       }`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex justify-between items-center">
-          {/* Logo */}
+          {/* Logo with Luxurious Typography */}
           <div 
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} 
             className="flex items-center gap-2.5 cursor-pointer group"
           >
-            <div className="relative flex items-center justify-center w-10 h-10 rounded-lg bg-neutral-900 border border-neutral-700 overflow-hidden group-hover:border-[#FFFFFF] transition-all duration-300">
-              <span className="text-[#FFFFFF] font-display font-extrabold text-lg tracking-tighter">Pt</span>
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#FFFFFF]/10 to-transparent -translate-x-full group-hover:animate-shimmer" />
+            <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-primary-teal border border-teal-600/30 overflow-hidden shadow-md">
+              <span className="text-white font-display font-bold text-lg tracking-tight">DF</span>
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:animate-shimmer" />
             </div>
-            <div>
-              <h1 className="font-display font-bold text-base tracking-wider leading-none text-white">
-                PLATINUM
+            <div className="text-left">
+              <h1 className="font-display font-extrabold text-base tracking-normal text-slate-800 dark:text-white flex items-center gap-1">
+                Dr. Fiza
+                <span className="text-luxury-gold font-normal text-xs font-serif italic">Orthodontist</span>
               </h1>
-              <span className="text-[10px] tracking-[0.25em] text-[#D9D9D9] uppercase font-semibold">
-                Automotive Repair
+              <span className="text-[10px] tracking-widest text-slate-400 uppercase font-semibold block leading-none">
+                Cosmetic Dentistry
               </span>
             </div>
           </div>
 
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-neutral-300">
-            <button onClick={() => scrollToSection('about')} className="hover:text-white transition-colors cursor-pointer py-1.5 relative group">
-              About Us
-              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#D9D9D9] transition-all duration-300 group-hover:w-full" />
+          {/* Desktop Navigation Links */}
+          <nav className="hidden lg:flex items-center gap-7 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+            <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="hover:text-primary-teal dark:hover:text-teal-400 transition-colors py-1.5 relative group">
+              Home
             </button>
-            <button onClick={() => scrollToSection('services')} className="hover:text-white transition-colors cursor-pointer py-1.5 relative group">
+            <button onClick={() => scrollToSection('about')} className="hover:text-primary-teal dark:hover:text-teal-400 transition-colors py-1.5 relative group">
+              About
+            </button>
+            <button onClick={() => scrollToSection('services')} className="hover:text-primary-teal dark:hover:text-teal-400 transition-colors py-1.5 relative group">
               Services
-              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#D9D9D9] transition-all duration-300 group-hover:w-full" />
             </button>
-            <button onClick={() => scrollToSection('why-choose-us')} className="hover:text-white transition-colors cursor-pointer py-1.5 relative group">
-              Why Choose Us
-              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#D9D9D9] transition-all duration-300 group-hover:w-full" />
+            <button onClick={() => scrollToSection('gallery')} className="hover:text-primary-teal dark:hover:text-teal-400 transition-colors py-1.5 relative group">
+              Smile Gallery
             </button>
-            <button onClick={() => scrollToSection('testimonials')} className="hover:text-white transition-colors cursor-pointer py-1.5 relative group">
+            <button onClick={() => scrollToSection('reviews')} className="hover:text-primary-teal dark:hover:text-teal-400 transition-colors py-1.5 relative group">
               Reviews
-              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#D9D9D9] transition-all duration-300 group-hover:w-full" />
             </button>
-            <button onClick={() => scrollToSection('faq')} className="hover:text-white transition-colors cursor-pointer py-1.5 relative group">
-              FAQ
-              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#D9D9D9] transition-all duration-300 group-hover:w-full" />
+            <button onClick={() => scrollToSection('faq')} className="hover:text-primary-teal dark:hover:text-teal-400 transition-colors py-1.5 relative group">
+              FAQs
+            </button>
+            <button onClick={() => scrollToSection('contact')} className="hover:text-primary-teal dark:hover:text-teal-400 transition-colors py-1.5 relative group">
+              Contact
             </button>
           </nav>
 
-          {/* Contact CTAs */}
-          <div className="hidden lg:flex items-center gap-4">
-            <a 
-              href="tel:+19053548999" 
-              className="flex items-center gap-2 bg-neutral-900 border border-neutral-800 text-[#D9D9D9] py-2 px-4 rounded-md hover:bg-neutral-800 hover:border-neutral-700 hover:text-white transition-all duration-300 font-semibold text-xs uppercase tracking-wider"
+          {/* Action CTAs */}
+          <div className="hidden sm:flex items-center gap-3">
+            {/* Dark Mode Toggle */}
+            <button
+              onClick={toggleDarkMode}
+              className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-primary-teal hover:bg-teal-50/50 dark:hover:bg-teal-950/20 transition-all border border-slate-100 dark:border-slate-800"
+              aria-label="Toggle visual mode"
             >
-              <Phone size={14} />
-              Call Hub
+              {isDarkMode ? <Sun size={17} /> : <Moon size={17} />}
+            </button>
+
+            {/* Call Action */}
+            <a 
+              href="tel:+96566391083" 
+              className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-teal-50/50 dark:hover:bg-teal-950/25 transition-all text-xs font-bold"
+              title="Call Clinic"
+            >
+              <Phone size={15} />
             </a>
+
+            {/* Book Button */}
             <button 
               onClick={() => scrollToSection('appointment')}
-              className="bg-white text-black py-2 px-5 rounded-md hover:bg-[#D9D9D9] active:bg-white transition-all duration-300 font-bold text-xs uppercase tracking-wider"
+              className="bg-primary-teal hover:bg-teal-700 text-white font-bold py-2.5 px-5 rounded-xl text-xs uppercase tracking-wider transition-all shadow-md shadow-teal-700/10"
             >
-              Request Service
+              Book Appointment
             </button>
           </div>
 
-          {/* Mobile Menu Trigger */}
-          <button 
-            onClick={() => setIsOpen(!isOpen)} 
-            className="md:hidden flex items-center justify-center p-2 rounded-md bg-neutral-900 border border-neutral-800 text-[#D9D9D9] focus:outline-none focus:text-white"
-            aria-label="Toggle navigation menu"
-          >
-            {isOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
+          {/* Mobile Navigation controls */}
+          <div className="flex items-center gap-2 lg:hidden">
+            {/* Small screen Theme switch */}
+            <button
+              onClick={toggleDarkMode}
+              className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              aria-label="Toggle dark mode"
+            >
+              {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+
+            <button 
+              onClick={() => setIsOpen(!isOpen)} 
+              className="flex items-center justify-center p-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none"
+              aria-label="Toggle navigation menu"
+            >
+              {isOpen ? <X size={19} /> : <Menu size={19} />}
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Nav Drawer */}
       <div 
-        className={`fixed inset-0 z-40 transition-all duration-500 bg-black/85 backdrop-blur-md md:hidden ${
+        className={`fixed inset-0 z-40 transition-all duration-500 bg-slate-950/60 backdrop-blur-sm lg:hidden ${
           isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         onClick={() => setIsOpen(false)}
       >
         <div 
-          className={`absolute top-[108px] left-0 right-0 max-h-[80vh] overflow-y-auto bg-[#161616] border-b border-neutral-800 py-6 px-6 flex flex-col gap-6 shadow-[0_20px_40px_rgba(0,0,0,0.9)] transform transition-transform duration-500 ease-out ${
+          className={`absolute top-[110px] left-4 right-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 py-6 px-5 flex flex-col gap-6 shadow-2xl transform transition-transform duration-500 ease-out ${
             isOpen ? 'translate-y-0' : '-translate-y-12'
           }`}
-          onClick={(e) => e.stopPropagation()} // Prevent close on drawer card click
+          onClick={(e) => e.stopPropagation()}
         >
-          {/* Navigation link triggers */}
-          <div className="flex flex-col gap-4 text-base font-semibold text-neutral-300">
+          <div className="flex flex-col gap-3 text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+            <button 
+              onClick={() => { window.scrollTo({ top: 0, behavior: 'smooth' }); setIsOpen(false); }} 
+              className="text-left py-2 border-b border-slate-50 dark:border-slate-800/50 hover:text-primary-teal flex justify-between items-center"
+            >
+              Home
+              <span className="text-xs text-slate-400">→</span>
+            </button>
             <button 
               onClick={() => scrollToSection('about')} 
-              className="text-left py-2 border-b border-neutral-800/60 hover:text-white flex justify-between items-center text-[#D9D9D9]"
+              className="text-left py-2 border-b border-slate-50 dark:border-slate-800/50 hover:text-primary-teal flex justify-between items-center"
             >
-              About Us
-              <span className="text-xs text-neutral-500">→</span>
+              About Clinic
+              <span className="text-xs text-slate-400">→</span>
             </button>
             <button 
               onClick={() => scrollToSection('services')} 
-              className="text-left py-2 border-b border-neutral-800/60 hover:text-white flex justify-between items-center text-[#D9D9D9]"
+              className="text-left py-2 border-b border-slate-50 dark:border-slate-800/50 hover:text-primary-teal flex justify-between items-center"
             >
-              Services
-              <span className="text-xs text-neutral-500">→</span>
+              Dental Services
+              <span className="text-xs text-slate-400">→</span>
             </button>
             <button 
-              onClick={() => scrollToSection('why-choose-us')} 
-              className="text-left py-2 border-b border-neutral-800/60 hover:text-white flex justify-between items-center text-[#D9D9D9]"
+              onClick={() => scrollToSection('gallery')} 
+              className="text-left py-2 border-b border-slate-50 dark:border-slate-800/50 hover:text-primary-teal flex justify-between items-center"
             >
-              Why Choose Us
-              <span className="text-xs text-neutral-500">→</span>
+              Smile Gallery
+              <span className="text-xs text-slate-400">→</span>
             </button>
             <button 
-              onClick={() => scrollToSection('testimonials')} 
-              className="text-left py-2 border-b border-neutral-800/60 hover:text-white flex justify-between items-center text-[#D9D9D9]"
+              onClick={() => scrollToSection('reviews')} 
+              className="text-left py-2 border-b border-slate-50 dark:border-slate-800/50 hover:text-primary-teal flex justify-between items-center"
             >
-              Customer Reviews
-              <span className="text-xs text-neutral-500">→</span>
+              Patient Reviews
+              <span className="text-xs text-slate-400">→</span>
             </button>
             <button 
               onClick={() => scrollToSection('faq')} 
-              className="text-left py-2 border-b border-neutral-800/60 hover:text-white flex justify-between items-center text-[#D9D9D9]"
+              className="text-left py-2 border-b border-slate-50 dark:border-slate-800/50 hover:text-primary-teal flex justify-between items-center"
             >
-              FAQs
-              <span className="text-xs text-neutral-500">→</span>
+              Clinic FAQs
+              <span className="text-xs text-slate-400">→</span>
+            </button>
+            <button 
+              onClick={() => scrollToSection('contact')} 
+              className="text-left py-2 border-b border-slate-50 dark:border-slate-800/50 hover:text-primary-teal flex justify-between items-center"
+            >
+              Contact Us
+              <span className="text-xs text-slate-400">→</span>
             </button>
           </div>
 
-          {/* Social and Quick Actions */}
-          <div className="flex flex-col gap-3 py-4 border-t border-neutral-800/60">
+          <div className="flex flex-col gap-2.5 border-t border-slate-100 dark:border-slate-800/80 pt-4">
             <a 
-              href="tel:+19053548999" 
-              className="flex justify-center items-center gap-2 bg-neutral-900 border border-neutral-800 text-[#D9D9D9] hover:bg-neutral-800 h-11 rounded-md text-sm font-semibold transition-all duration-300"
+              href="https://wa.me/96566391083" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="flex justify-center items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-xl text-xs font-bold uppercase tracking-wider shadow-md transition-all"
             >
-              <Phone size={16} />
-              Call Shop: +1 (905) 354-8999
+              <MessageCircle size={15} />
+              WhatsApp: +965 6639 1083
+            </a>
+            <a 
+              href="tel:+96566391083" 
+              className="flex justify-center items-center gap-2 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-slate-800 dark:text-slate-100 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all"
+            >
+              <Phone size={14} />
+              Call Clinic: +965 6639 1083
             </a>
             <button 
               onClick={() => scrollToSection('appointment')}
-              className="flex justify-center items-center bg-white text-black h-11 rounded-md text-sm font-bold transition-all duration-300 hover:bg-[#D9D9D9]"
+              className="bg-primary-teal hover:bg-teal-700 text-white py-3 rounded-xl text-xs font-bold uppercase tracking-wider shadow-lg shadow-teal-700/15"
             >
-              Request Service Online
+              Book Online Appointment
             </button>
-          </div>
-
-          <div className="flex justify-between items-center text-xs text-neutral-500 petra-credit">
-            <span>7361 Pin Oak Dr, Niagara Falls</span>
-            <a 
-              href="https://www.facebook.com/profile.php?id=100088574655708" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="flex items-center gap-1.5 hover:text-white transition-colors"
-            >
-              <Facebook size={14} />
-              Facebook
-            </a>
           </div>
         </div>
       </div>
