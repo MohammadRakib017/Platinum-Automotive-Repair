@@ -251,9 +251,10 @@ export default function App() {
           <div className="lg:col-span-5 hidden lg:block relative">
             <div className="relative z-10 rounded-2xl overflow-hidden border-4 border-white dark:border-slate-800 shadow-2xl">
               <img 
-                src="https://images.unsplash.com/photo-1594824813573-246434de83fb?q=80&w=800&auto=format&fit=crop" 
+                src="/src/assets/images/dr_fiza_portrait_1784384771393.jpg" 
                 alt="Dr. Fiza Orthodontist Consultation" 
                 className="w-full h-[450px] object-cover object-top"
+                referrerPolicy="no-referrer"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
               <div className="absolute bottom-5 left-5 right-5 text-white">
@@ -565,9 +566,10 @@ export default function App() {
             <div className="lg:col-span-5 space-y-6 text-left relative">
               <div className="relative group rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800/80 shadow-xl bg-white dark:bg-slate-900">
                 <img 
-                  src="https://images.unsplash.com/photo-1594824813573-246434de83fb?q=80&w=800&auto=format&fit=crop" 
+                  src="/src/assets/images/dr_fiza_portrait_1784384771393.jpg" 
                   alt="Dr. Fiza - Orthodontics & Cosmetic Dentistry Specialist" 
                   className="w-full h-[400px] object-cover object-top hover:scale-105 transition-transform duration-500 brightness-95"
+                  referrerPolicy="no-referrer"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent opacity-80" />
                 <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
